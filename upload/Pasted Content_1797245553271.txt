@@ -1,0 +1,1601 @@
+# HOTELFLOW AI
+## Product Requirements Document (PRD) & Software Architecture Blueprint
+
+**Document Version:** 1.0  
+**Status:** Initial Baseline – Approved Business Direction  
+**Product Type:** Hotel Management & Guest Service Automation Platform  
+**Primary Market:** India  
+**Architecture:** API-first Modular Monolith  
+**Prepared For:** HotelFlow AI Product Development
+
+---
+
+# PART A — PRODUCT REQUIREMENTS DOCUMENT
+
+## 1. Product Overview
+
+HotelFlow AI is a centralized hotel management and automation platform designed to digitize guest registration, room management, guest communication, hotel services, staff coordination, financial tracking, invoicing and payment collection.
+
+The platform uses one official hotel WhatsApp Business number as the primary guest communication channel.
+
+Guests communicate with an intelligent AI hotel assistant through WhatsApp. The agent converts guest requests into structured hotel operations and communicates with the backend through controlled APIs.
+
+Hotel staff operate through a centralized responsive web dashboard.
+
+Every guest service, booking, room charge, restaurant order and other approved financial activity is tracked against the guest's individual stay account.
+
+The system automatically maintains a transparent running guest folio and generates the final invoice during checkout.
+
+## 2. Business Objectives
+
+BO-01: Eliminate unnecessary paper-based guest registration.
+
+BO-02: Reduce manual data entry through document scanning and OCR.
+
+BO-03: Provide a single WhatsApp-based guest communication channel.
+
+BO-04: Automate service requests and departmental task assignment.
+
+BO-05: Improve staff accountability through task tracking.
+
+BO-06: Maintain accurate, transaction-based guest financial accounts.
+
+BO-07: Provide guests with continuous visibility of their expenses.
+
+BO-08: Automate invoice generation and payment collection.
+
+BO-09: Reduce manual accounting and checkout workload.
+
+BO-10: Establish an architecture that can later evolve into a multi-hotel SaaS product.
+
+## 3. Product Goals and Success Metrics
+
+| KPI | Initial target |
+|---|---|
+| Digital guest registration | At least 90% |
+| Standard service request creation | Under 30 seconds |
+| Automatic eligible charge posting | 100% |
+| Duplicate financial postings | Zero |
+| Guest live statement availability | Near real-time |
+| Staff task traceability | 100% |
+| Invoice calculation accuracy | 100% against approved test cases |
+| Payment reconciliation | 100% of gateway transactions |
+| Critical workflow availability | 99.9% target |
+
+These are product acceptance targets, not claims of achieved performance.
+
+## 4. User Personas
+
+### 4.1 Hotel Administrator
+- Configures hotel operations.
+- Creates staff accounts.
+- Defines rooms and tariffs.
+- Configures services and taxes.
+- Monitors revenue and operational reports.
+- Controls permissions.
+
+### 4.2 Receptionist
+- Registers guests.
+- Scans identity documents.
+- Manages reservations.
+- Assigns rooms.
+- Performs check-in and checkout.
+- Reviews guest folios.
+- Handles billing exceptions.
+
+### 4.3 Department Staff
+- Receives assigned service tasks.
+- Accepts or rejects tasks.
+- Updates task progress.
+- Confirms service completion.
+- Records exceptional service issues.
+
+### 4.4 Accountant
+- Reviews folios.
+- Monitors payments.
+- Reviews adjustments and refunds.
+- Generates financial reports.
+- Performs payment reconciliation.
+
+### 4.5 Hotel Guest
+- Communicates through WhatsApp.
+- Requests hotel services.
+- Tracks orders.
+- Views running bills.
+- Raises billing disputes.
+- Requests checkout.
+- Pays outstanding balances.
+
+### 4.6 Hotel Manager
+- Monitors all departments.
+- Reviews escalations.
+- Approves exceptional charges.
+- Monitors staff performance.
+- Reviews financial and operational analytics.
+
+## 5. Functional Requirements
+
+### FR-01: Hotel Configuration
+
+The system shall support:
+
+- Hotel profile.
+- Legal business details.
+- GSTIN configuration, where applicable.
+- Address and contact information.
+- Room floors.
+- Room categories.
+- Room tariff plans.
+- Tax configurations.
+- Service operating hours.
+- Payment methods.
+- Hotel policies.
+
+### FR-02: Guest Management
+
+The system shall support:
+
+- New guest registration.
+- Returning guest identification.
+- Guest profile management.
+- Multiple occupants.
+- Primary WhatsApp contact.
+- Additional authorized guest contacts.
+- Guest document records.
+- Guest registration history.
+- Consent management.
+
+### FR-03: OCR Registration
+
+The system shall support:
+
+- Camera-based capture.
+- File upload.
+- Image cropping.
+- Image rotation.
+- OCR extraction.
+- Automatic form population.
+- Manual correction.
+- Duplicate detection.
+- Human identity verification.
+- Secure document storage.
+
+OCR output must remain unverified until approved by authorized staff.
+
+### FR-04: Reservation and Room Management
+
+The system shall support:
+
+- Reservation creation.
+- Walk-in booking.
+- Room availability.
+- Room allocation.
+- Check-in.
+- Room transfer.
+- Stay extension.
+- Early check-in.
+- Late checkout.
+- Cancellation.
+- Checkout.
+- Room cleaning status.
+- Maintenance blocking.
+
+### FR-05: WhatsApp Integration
+
+The system shall:
+
+- Integrate with the official WhatsApp Business Cloud API.
+- Receive guest messages.
+- Send responses.
+- Track message delivery.
+- Maintain conversation history.
+- Map verified phone numbers to active guest stays.
+- Send welcome messages.
+- Support service requests.
+- Support billing queries.
+- Support human handover.
+- Maintain opt-out records.
+
+### FR-06: AI Agent
+
+The agent shall:
+
+- Understand English, Hindi and Bengali.
+- Interpret natural language requests.
+- Retrieve authorized guest information.
+- Retrieve service catalogues.
+- Check prices and availability.
+- Create structured orders.
+- Retrieve order status.
+- Retrieve live statements.
+- Create maintenance requests.
+- Initiate checkout requests.
+- Escalate uncertain requests.
+
+The agent shall never independently modify financial records.
+
+### FR-07: Service Management
+
+Initial service categories:
+
+- Restaurant.
+- Food and beverages.
+- Room service.
+- Housekeeping.
+- Laundry.
+- Maintenance.
+- Transportation.
+- Concierge.
+- Additional hotel services.
+
+Each service must have configurable prices, availability, department, billing rules and service completion requirements.
+
+### FR-08: Staff Operations
+
+The system shall support:
+
+- Staff registry.
+- Departments.
+- Staff availability.
+- Task assignment.
+- Manual reassignment.
+- Priority management.
+- SLA tracking.
+- Task acknowledgement.
+- Task execution.
+- Completion verification.
+- Escalation.
+- Task history.
+
+Staff shall operate through the web dashboard in version 1.
+
+### FR-09: Guest Folio
+
+Every active stay must have an independent financial folio.
+
+The system shall support:
+
+- Room charges.
+- Food orders.
+- Laundry charges.
+- Other services.
+- Discounts.
+- Taxes.
+- Advance payments.
+- Payment credits.
+- Adjustments.
+- Reversals.
+- Refunds.
+
+Posted financial transactions must be immutable.
+
+### FR-10: Guest Bill Visibility
+
+The guest shall be able to:
+
+- Request a running statement through WhatsApp.
+- Access a secure mobile billing page.
+- View all posted charges.
+- View individual order details.
+- View transaction dates.
+- View taxes and discounts.
+- View payments.
+- View outstanding balance.
+- Raise billing disputes.
+
+### FR-11: Invoice Management
+
+The system shall:
+
+- Generate running statements.
+- Generate final invoices.
+- Maintain invoice numbering.
+- Preserve invoice snapshots.
+- Generate downloadable PDF documents.
+- Support credit/debit notes where applicable.
+- Track invoice status.
+- Maintain invoice history.
+
+### FR-12: Payment Management
+
+The system shall support:
+
+- UPI.
+- Payment links.
+- Cards.
+- Cash.
+- Bank transfers.
+- Advance payments.
+- Partial payments.
+- Multiple payments.
+- Refunds.
+- Payment reconciliation.
+
+Gateway transactions must be independently verified.
+
+### FR-13: Reports
+
+The system shall provide:
+
+- Daily revenue.
+- Monthly revenue.
+- Occupancy.
+- Room revenue.
+- Service revenue.
+- Department revenue.
+- Outstanding balances.
+- Payment reports.
+- Tax reports.
+- Staff performance.
+- Guest history.
+- Cancelled services.
+- Refunds and adjustments.
+
+### FR-14: Audit and Compliance
+
+The system shall maintain:
+
+- User login history.
+- Guest registration activity.
+- Document access history.
+- Order status changes.
+- Staff task history.
+- Financial transaction history.
+- Invoice history.
+- Payment history.
+- Approval records.
+- Administrative changes.
+
+---
+
+# PART B — BUSINESS WORKFLOWS
+
+## 6. Guest Registration Workflow
+
+1. Guest arrives at reception.
+2. Receptionist creates or retrieves reservation.
+3. Guest identity document is captured.
+4. OCR extracts supported fields.
+5. Receptionist verifies extracted information.
+6. Guest information is saved.
+7. Additional occupants are registered.
+8. WhatsApp contact is verified.
+9. Room is assigned.
+10. Active stay is created.
+11. Guest folio is created.
+12. WhatsApp welcome message is sent.
+13. Guest can start using hotel services.
+
+## 7. WhatsApp Service Workflow
+
+1. Guest sends a message.
+2. WhatsApp webhook receives the message.
+3. Messaging service validates and stores the event.
+4. System identifies the verified guest contact.
+5. Active stay is retrieved.
+6. AI interprets the request.
+7. AI calls an approved backend tool.
+8. Backend validates permissions, pricing and availability.
+9. Structured service order is created.
+10. Staff task is generated.
+11. Assigned staff receives dashboard notification.
+12. Staff accepts the task.
+13. Staff executes the service.
+14. Staff confirms completion.
+15. Backend validates billing eligibility.
+16. Folio transaction is posted exactly once.
+17. Guest receives completion notification and updated bill availability.
+
+## 8. Automatic Billing Workflow
+
+Trigger: Eligible service completion.
+
+Preconditions:
+
+- Active stay exists.
+- Guest and stay relationship is valid.
+- Order is confirmed.
+- Service completion is verified.
+- Price is captured from the approved pricing record.
+- No previous transaction exists for the same billable event.
+- No unresolved billing hold exists.
+
+Actions:
+
+1. Generate unique billing event reference.
+2. Calculate line amount.
+3. Calculate applicable taxes.
+4. Create folio debit transaction.
+5. Record the service reference.
+6. Update the folio balance.
+7. Publish a billing event.
+8. Notify the guest.
+
+If any operation fails, the transaction must roll back or be safely retried without duplication.
+
+## 9. Checkout Workflow
+
+1. Guest requests checkout.
+2. Reception confirms the request.
+3. System checks the active stay.
+4. Pending orders are identified.
+5. Outstanding service tasks are reviewed.
+6. Room charges are calculated.
+7. Eligible additional charges are posted.
+8. Discounts and taxes are calculated.
+9. Final folio is reconciled.
+10. Final invoice snapshot is generated.
+11. Payment request is created.
+12. Payment gateway result is verified.
+13. Receipt is issued.
+14. Stay is closed according to settlement policy.
+15. Room becomes available for cleaning and inspection.
+
+An authorized manager may permit checkout with an outstanding balance under an approved credit policy. Such exceptions must be recorded.
+
+---
+
+# PART C — SOFTWARE ARCHITECTURE
+
+## 10. Architecture Principles
+
+1. Modular monolith.
+2. API-first development.
+3. Domain-driven module boundaries.
+4. Centralized business logic.
+5. PostgreSQL transactional integrity.
+6. Asynchronous processing through queues.
+7. AI tools with restricted permissions.
+8. Immutable financial transaction history.
+9. Secure integration adapters.
+10. Extensible multi-property design.
+
+## 11. Technology Architecture
+
+### Frontend
+
+- React.
+- TypeScript.
+- Vite.
+- Tailwind CSS.
+- TanStack Query.
+- React Hook Form.
+- Zod.
+- React Router.
+- Charting library.
+
+### Backend
+
+- Latest supported stable Laravel release at implementation.
+- PHP 8.4 or supported compatible version.
+- Laravel Sanctum.
+- REST API.
+- Laravel Events and Listeners.
+- Laravel Queues.
+- Scheduled Jobs.
+- Service classes.
+- Policies and Gates.
+
+### Database
+
+- PostgreSQL.
+- UUID primary keys.
+- Foreign keys.
+- Unique constraints.
+- Appropriate indexes.
+- Transactional writes.
+- Database migrations.
+
+### Infrastructure
+
+- Redis.
+- Nginx.
+- Docker/Podman.
+- Linux VPS.
+- S3-compatible private storage.
+- HTTPS.
+- Automated backup.
+- Monitoring and centralized logs.
+
+### External integrations
+
+- Meta WhatsApp Cloud API.
+- OCR provider or self-hosted OCR.
+- LLM provider.
+- Razorpay or equivalent payment provider.
+- Email/SMS provider where required.
+
+## 12. Logical Architecture
+
+```text
+                    GUEST
+                      |
+                      v
+             WHATSAPP BUSINESS API
+                      |
+                      v
+             MESSAGE WEBHOOK LAYER
+                      |
+                      v
+             AI AGENT ORCHESTRATOR
+                      |
+             CONTROLLED TOOL CALLS
+                      |
+                      v
++------------------------------------------------+
+|               LARAVEL APPLICATION              |
+|                                                |
+|  Authentication & Authorization               |
+|  Hotel Configuration                           |
+|  Guest Registry & OCR                          |
+|  Reservation & Stay Management                 |
+|  Room Management                               |
+|  WhatsApp & Conversation Management            |
+|  AI Tool Gateway                               |
+|  Service Catalogue                             |
+|  Order Management                              |
+|  Staff Task Management                         |
+|  Guest Folio & Financial Ledger                |
+|  Invoice Management                            |
+|  Payment Management                            |
+|  Reports & Audit                               |
++------------------------------------------------+
+          |              |              |
+          v              v              v
+     POSTGRESQL        REDIS       OBJECT STORAGE
+                         |
+                         v
+                   QUEUE WORKERS
+                         |
+             +-----------+-----------+
+             |           |           |
+             v           v           v
+          WHATSAPP     EMAIL      BILLING EVENTS
+
+                  STAFF DASHBOARD
+                         |
+                         v
+                   LARAVEL API
+
+                  GUEST BILL PORTAL
+                         |
+                         v
+                   LARAVEL API
+```
+
+## 13. Application Layer Structure
+
+Use a domain-oriented structure:
+
+```text
+app/
+├── Domain/
+│   ├── Hotel/
+│   ├── Guest/
+│   ├── Reservation/
+│   ├── Stay/
+│   ├── Room/
+│   ├── Registration/
+│   ├── Messaging/
+│   ├── AI/
+│   ├── Catalogue/
+│   ├── Orders/
+│   ├── Staff/
+│   ├── Folio/
+│   ├── Billing/
+│   ├── Payments/
+│   ├── Inventory/
+│   ├── Reports/
+│   └── Compliance/
+│
+├── Application/
+│   ├── Actions/
+│   ├── DTOs/
+│   ├── Services/
+│   └── Workflows/
+│
+├── Infrastructure/
+│   ├── WhatsApp/
+│   ├── Payments/
+│   ├── OCR/
+│   ├── AI/
+│   └── Storage/
+│
+├── Http/
+│   ├── Controllers/
+│   ├── Requests/
+│   ├── Resources/
+│   └── Middleware/
+│
+└── Providers/
+```
+
+Each domain should own its business rules and expose application services to other domains.
+
+Do not allow frontend controllers, AI agents or external integrations to bypass application services.
+
+## 14. Frontend Structure
+
+```text
+frontend/
+└── src/
+    ├── app/
+    ├── components/
+    ├── layouts/
+    ├── features/
+    │   ├── dashboard/
+    │   ├── guests/
+    │   ├── registration/
+    │   ├── reservations/
+    │   ├── rooms/
+    │   ├── stays/
+    │   ├── whatsapp/
+    │   ├── services/
+    │   ├── orders/
+    │   ├── staff/
+    │   ├── folio/
+    │   ├── invoices/
+    │   ├── payments/
+    │   ├── inventory/
+    │   └── reports/
+    ├── hooks/
+    ├── services/
+    ├── schemas/
+    ├── types/
+    └── utils/
+```
+
+Use feature-based components rather than a large collection of unrelated pages.
+
+---
+
+# PART D — DATABASE DESIGN
+
+## 15. Database Domains and Tables
+
+### A. Hotel Configuration
+
+- hotels
+- hotel_settings
+- floors
+- room_types
+- rooms
+- tariff_plans
+- hotel_tax_profiles
+- service_departments
+
+### B. Guest Registry
+
+- guests
+- guest_contacts
+- guest_documents
+- guest_document_verifications
+- guest_consents
+- guest_emergency_contacts
+
+### C. Reservation and Stay
+
+- reservations
+- reservation_guests
+- reservation_rooms
+- guest_stays
+- stay_guests
+- room_assignments
+- stay_status_history
+
+### D. Service Catalogue
+
+- service_categories
+- services
+- service_price_versions
+- service_availability
+- service_billing_rules
+
+### E. Service Orders
+
+- service_orders
+- service_order_items
+- order_status_history
+- order_cancellations
+- order_attachments
+
+### F. Staff Operations
+
+- users
+- roles
+- permissions
+- staff_profiles
+- departments
+- staff_availability
+- staff_tasks
+- staff_task_history
+- staff_task_assignments
+
+### G. WhatsApp and AI
+
+- whatsapp_accounts
+- whatsapp_contacts
+- whatsapp_messages
+- whatsapp_webhook_events
+- conversations
+- conversation_messages
+- agent_sessions
+- agent_tool_calls
+- human_handover_records
+- message_templates
+
+### H. Guest Folio
+
+- guest_folios
+- folio_transactions
+- folio_adjustments
+- folio_reversals
+- folio_disputes
+
+### I. Invoice
+
+- invoices
+- invoice_items
+- invoice_tax_breakdowns
+- credit_notes
+- debit_notes
+- invoice_number_sequences
+
+### J. Payment
+
+- payment_transactions
+- payment_allocations
+- payment_gateway_events
+- refunds
+- payment_reconciliations
+- payment_receipts
+
+### K. Compliance and Audit
+
+- audit_logs
+- document_access_logs
+- approval_records
+- retention_policies
+- integration_logs
+
+## 16. Important Entity Relationships
+
+```text
+GUEST
+  |
+  +---- RESERVATIONS
+  |
+  +---- STAY_GUESTS
+              |
+              v
+          GUEST_STAYS
+              |
+       +------+------+
+       |             |
+       v             v
+   ROOM_ALLOC.   GUEST_FOLIOS
+                     |
+              +------+------+
+              |      |      |
+              v      v      v
+           CHARGES PAYMENTS INVOICES
+              ^
+              |
+         SERVICE ORDERS
+              |
+              v
+          STAFF TASKS
+```
+
+Key constraints:
+
+- One active stay must not have multiple unintended primary room assignments.
+- Each stay has its own folio.
+- Every service order must belong to an authorized stay.
+- Every posted charge must reference its source.
+- Each billable event can post only once.
+- Each payment allocation must reference a valid financial account.
+- Invoice snapshots must preserve the exact financial details used at finalization.
+
+Use composite uniqueness and database constraints for critical business invariants.
+
+## 17. Financial Transaction Design
+
+Suggested `folio_transactions` structure:
+
+```text
+id
+hotel_id
+folio_id
+stay_id
+transaction_reference
+source_module
+source_reference_id
+transaction_type
+description
+quantity
+unit_price
+taxable_amount
+tax_breakdown
+debit_amount
+credit_amount
+currency
+status
+posted_at
+created_by
+created_at
+```
+
+Use DECIMAL/NUMERIC for money, never floating-point data types.
+
+Recommended initial accounting convention:
+
+- Debit = charge added to guest account.
+- Credit = payment or valid credit reducing the guest balance.
+- Balance = total debits minus total credits.
+
+A transaction should be posted only after all validations succeed.
+
+---
+
+# PART E — API ARCHITECTURE
+
+## 18. REST API Convention
+
+Base URL:
+
+`/api/v1`
+
+Use:
+
+- Consistent JSON responses.
+- Request validation.
+- Resource transformers.
+- Pagination.
+- Filtering.
+- Sorting.
+- Authorization policies.
+- Standard error formats.
+- API versioning.
+
+### Authentication
+
+```text
+POST /auth/login
+POST /auth/logout
+POST /auth/refresh
+GET  /auth/me
+```
+
+### Guests
+
+```text
+GET    /guests
+POST   /guests
+GET    /guests/{id}
+PUT    /guests/{id}
+POST   /guests/{id}/documents
+POST   /guests/{id}/verify
+GET    /guests/{id}/history
+```
+
+### Registration
+
+```text
+POST /registration/sessions
+POST /registration/sessions/{id}/capture
+POST /registration/sessions/{id}/extract
+POST /registration/sessions/{id}/verify
+POST /registration/sessions/{id}/complete
+```
+
+### Reservations and Stays
+
+```text
+GET  /reservations
+POST /reservations
+GET  /reservations/{id}
+POST /reservations/{id}/confirm
+POST /reservations/{id}/check-in
+
+GET  /stays
+GET  /stays/{id}
+POST /stays/{id}/assign-room
+POST /stays/{id}/extend
+POST /stays/{id}/request-checkout
+POST /stays/{id}/complete-checkout
+```
+
+### Services and Orders
+
+```text
+GET  /services
+POST /services
+PUT  /services/{id}
+
+GET  /orders
+POST /orders
+GET  /orders/{id}
+POST /orders/{id}/confirm
+POST /orders/{id}/cancel
+POST /orders/{id}/complete
+GET  /orders/{id}/history
+```
+
+### Staff
+
+```text
+GET  /staff
+POST /staff
+GET  /staff/tasks
+POST /staff/tasks/{id}/accept
+POST /staff/tasks/{id}/reject
+POST /staff/tasks/{id}/start
+POST /staff/tasks/{id}/complete
+POST /staff/tasks/{id}/reassign
+```
+
+### Folio
+
+```text
+GET  /folios
+GET  /folios/{id}
+GET  /folios/{id}/transactions
+GET  /folios/{id}/statement
+POST /folios/{id}/adjustments
+POST /folios/{id}/disputes
+```
+
+### Invoices
+
+```text
+GET  /invoices
+GET  /invoices/{id}
+POST /invoices/preview
+POST /invoices/finalize
+GET  /invoices/{id}/pdf
+POST /invoices/{id}/credit-notes
+```
+
+### Payments
+
+```text
+POST /payments/create
+GET  /payments/{id}
+POST /payments/{id}/verify
+POST /payments/webhooks/{provider}
+POST /payments/{id}/refund
+GET  /payments/reconciliation
+```
+
+### WhatsApp
+
+```text
+GET  /integrations/whatsapp/webhook
+POST /integrations/whatsapp/webhook
+POST /integrations/whatsapp/send
+GET  /conversations
+GET  /conversations/{id}
+POST /conversations/{id}/handover
+POST /conversations/{id}/resume
+```
+
+### Guest Portal
+
+```text
+GET  /guest-portal/stay
+GET  /guest-portal/folio
+GET  /guest-portal/orders
+GET  /guest-portal/invoices
+POST /guest-portal/disputes
+```
+
+Guest endpoints must use secure, scoped authorization rather than trusting IDs supplied by the browser.
+
+---
+
+# PART F — EVENT-DRIVEN WORKFLOW
+
+## 19. Domain Events
+
+Use domain events to connect modules without creating unnecessary direct dependencies.
+
+Examples:
+
+```text
+GuestRegistered
+GuestContactVerified
+ReservationConfirmed
+GuestCheckedIn
+RoomAssigned
+StayExtended
+ServiceOrderCreated
+ServiceOrderConfirmed
+StaffTaskAssigned
+StaffTaskAccepted
+ServiceStarted
+ServiceCompleted
+FolioChargePosted
+PaymentInitiated
+PaymentSucceeded
+PaymentFailed
+InvoiceFinalized
+CheckoutRequested
+StayCheckedOut
+RoomCleaningRequired
+```
+
+### Example event flow
+
+```text
+ServiceCompleted
+       |
+       v
+BillingEligibilityListener
+       |
+       v
+FolioPostingService
+       |
+       v
+FolioChargePosted
+       |
+       +------> Update Guest Statement
+       |
+       +------> Notify Guest
+       |
+       +------> Update Revenue Analytics
+       |
+       +------> Record Audit Event
+```
+
+Implement a transactional outbox pattern for reliable publication of important business events.
+
+Use idempotency keys for incoming webhooks and billable operations.
+
+---
+
+# PART G — AI AND WHATSAPP ARCHITECTURE
+
+## 20. AI Agent Architecture
+
+The AI agent should be separated into five logical layers:
+
+1. Message ingestion.
+2. Guest identity and context resolution.
+3. Intent understanding.
+4. Controlled tool execution.
+5. Response generation.
+
+### Tool permission categories
+
+READ:
+- Guest profile.
+- Active stay.
+- Service catalogue.
+- Order status.
+- Guest statement.
+
+REQUEST:
+- Food order.
+- Housekeeping.
+- Laundry.
+- Maintenance.
+- Transportation.
+- Checkout.
+
+RESTRICTED:
+- Discounts.
+- Financial adjustments.
+- Refunds.
+- Room transfers.
+- Invoice corrections.
+- Exceptional charges.
+
+Restricted operations must require authorized staff approval.
+
+### Example agent execution
+
+Guest:
+
+"Please send two cups of tea and one sandwich to my room."
+
+AI:
+
+1. Identify guest.
+2. Retrieve active stay.
+3. Retrieve service menu.
+4. Check availability.
+5. Calculate quotation through backend.
+6. Present order summary.
+7. Obtain guest confirmation.
+8. Call create_service_order.
+9. Return order reference.
+10. Notify restaurant.
+
+The AI must never invent the order price or assume that an unconfirmed request is a completed order.
+
+---
+
+# PART H — SECURITY AND COMPLIANCE
+
+## 21. Security Requirements
+
+- Role-based access control.
+- Least privilege.
+- MFA for administrators.
+- Secure password hashing.
+- HTTPS everywhere.
+- Encryption at rest.
+- Secure identity-document storage.
+- Signed temporary download URLs.
+- Webhook signature verification.
+- Rate limiting.
+- CSRF protection.
+- XSS prevention.
+- SQL injection prevention.
+- Session management.
+- Audit history.
+- Secure backups.
+- Secret management.
+- Access revocation.
+
+### Financial controls
+
+- Immutable posted transactions.
+- Double-entry-style debit/credit folio convention.
+- Idempotent posting.
+- Reversal entries.
+- Authorized adjustment workflows.
+- Payment signature verification.
+- Gateway reconciliation.
+- Final invoice snapshots.
+- Unique invoice numbering.
+
+### India-specific compliance
+
+Before production, validate:
+
+- Applicable GST invoicing requirements.
+- GST tax classifications and rates.
+- Applicable hotel guest-register requirements.
+- Foreign guest reporting and Form C obligations.
+- Digital personal data protection requirements.
+- WhatsApp messaging consent and template rules.
+- Payment gateway requirements.
+
+Do not hardcode tax rates or assume that all guests and services follow the same tax treatment.
+
+---
+
+# PART I — NON-FUNCTIONAL REQUIREMENTS
+
+## 22. Performance and Reliability
+
+Initial targets:
+
+- API p95 response under 500 ms for normal internal operations.
+- No duplicate posted charges.
+- No lost verified payment callbacks.
+- Idempotent webhook handling.
+- Queue retry and dead-letter handling.
+- Database backup and recovery testing.
+- Secure document storage.
+- Responsive dashboard.
+- Graceful handling of external provider downtime.
+
+External integrations must use timeouts, retry policies, circuit-breaking where appropriate and clear failure states.
+
+## 23. Scalability
+
+Although the first installation serves one hotel, the schema should include hotel_id where appropriate.
+
+Avoid designing all tables around a hardcoded hotel identifier.
+
+Future expansion may include:
+
+- Multiple hotels.
+- Multiple branches.
+- Central management.
+- SaaS subscriptions.
+- Tenant-specific WhatsApp accounts.
+- Tenant-specific payment gateways.
+- Custom branding.
+- Per-hotel billing policies.
+
+Multi-tenant authorization and data isolation must be designed from the beginning, even if only one hotel is enabled initially.
+
+---
+
+# PART J — UI/UX REQUIREMENTS
+
+## 24. Admin Navigation
+
+```text
+DASHBOARD
+
+FRONT OFFICE
+  Reservations
+  Guest Registry
+  Registration & OCR
+  Check-in
+  Checkout
+  Room Management
+
+COMMUNICATION
+  WhatsApp Inbox
+  AI Agent Monitoring
+  Human Handover
+
+OPERATIONS
+  Service Catalogue
+  Orders
+  Staff Tasks
+  Departments
+  Housekeeping
+  Maintenance
+  Laundry
+  Restaurant
+
+FINANCE
+  Guest Folios
+  Running Statements
+  Invoices
+  Payments
+  Refunds
+  Reconciliation
+
+MANAGEMENT
+  Inventory
+  Reports
+  Analytics
+  Audit Logs
+
+SETTINGS
+  Hotel Configuration
+  Room Tariffs
+  Tax Configuration
+  Users & Roles
+  Integrations
+  AI Configuration
+```
+
+## 25. Main Screens
+
+1. Login.
+2. Dashboard.
+3. Guest registration wizard.
+4. OCR scanner.
+5. Guest profile.
+6. Reservation calendar.
+7. Room availability board.
+8. Check-in interface.
+9. Active stay detail.
+10. WhatsApp conversation inbox.
+11. Service catalogue editor.
+12. Order management.
+13. Staff task board.
+14. Guest folio detail.
+15. Running bill.
+16. Invoice preview.
+17. Final invoice.
+18. Payment reconciliation.
+19. Analytics.
+20. Audit log.
+21. System configuration.
+
+### UX design principles
+
+- Professional hospitality interface.
+- Compact layouts.
+- Fast reception workflows.
+- Clear transaction history.
+- Consistent status indicators.
+- Responsive desktop and tablet design.
+- Minimal unnecessary animations.
+- Accessible forms.
+- Clear error messages.
+- Confirmation before sensitive operations.
+
+---
+
+# PART K — DEVELOPMENT ROADMAP
+
+## 26. Implementation Phases
+
+### Phase 1 – Architecture and Foundation
+Weeks 1–2
+
+- Repository setup.
+- Backend initialization.
+- Frontend initialization.
+- PostgreSQL.
+- Authentication.
+- RBAC.
+- Hotel configuration.
+- UI design system.
+
+### Phase 2 – Guest and Front Office
+Weeks 3–4
+
+- Guest registry.
+- OCR.
+- Reservation.
+- Rooms.
+- Room allocation.
+- Check-in and checkout.
+
+### Phase 3 – Service Operations
+Weeks 5–6
+
+- Service catalogue.
+- Restaurant orders.
+- Housekeeping.
+- Laundry.
+- Maintenance.
+- Staff management.
+- Task assignment.
+
+### Phase 4 – Financial Core
+Weeks 7–8
+
+- Folio.
+- Transaction ledger.
+- Billing rules.
+- Tax calculation.
+- Running statements.
+- Invoice snapshots.
+- PDF generation.
+
+### Phase 5 – WhatsApp and AI
+Weeks 9–10
+
+- WhatsApp Cloud API.
+- Webhook.
+- Messaging.
+- Guest mapping.
+- AI agent.
+- Tool calling.
+- Human handover.
+
+### Phase 6 – Payments and Automation
+Weeks 11–12
+
+- Payment gateway.
+- Payment webhooks.
+- Reconciliation.
+- Automatic billing triggers.
+- Checkout automation.
+
+### Phase 7 – Reporting and Quality
+Weeks 13–14
+
+- Reports.
+- Analytics.
+- Audit.
+- Security review.
+- Integration testing.
+- User acceptance testing.
+
+### Phase 8 – Production
+Weeks 15–16
+
+- Production deployment.
+- Backups.
+- Monitoring.
+- WhatsApp activation.
+- Staff training.
+- Pilot operation.
+
+These are indicative estimates for a focused team, subject to integration approvals and actual development capacity.
+
+---
+
+# PART L — TESTING AND ACCEPTANCE CRITERIA
+
+## 27. Critical Test Scenarios
+
+### Registration
+- Register a new guest.
+- Register a returning guest.
+- Extract OCR fields.
+- Correct OCR fields.
+- Detect duplicate documents.
+- Register multiple occupants.
+- Reject an unverified identity record.
+
+### Booking
+- Allocate an available room.
+- Prevent conflicting allocations.
+- Handle room transfers.
+- Extend stays.
+- Prevent unauthorized checkout.
+
+### WhatsApp
+- Receive a guest message.
+- Resolve the correct guest.
+- Handle an unknown number.
+- Handle expired stays.
+- Prevent duplicate webhook processing.
+- Escalate to reception.
+- Handle multilingual messages.
+
+### Service Operations
+- Create an order.
+- Validate service price.
+- Assign a staff task.
+- Reject and reassign a task.
+- Complete an order.
+- Prevent billing before completion.
+- Prevent duplicate billing after retry.
+
+### Financial
+- Create a folio.
+- Post a room charge.
+- Post a restaurant charge.
+- Record an advance payment.
+- Record partial payment.
+- Calculate outstanding balance.
+- Reverse an incorrect charge.
+- Generate final invoice.
+- Prevent invoice alteration.
+
+### Payments
+- Successful payment.
+- Failed payment.
+- Delayed callback.
+- Duplicate callback.
+- Partial payment.
+- Refund.
+- Reconciliation mismatch.
+
+### Checkout
+- Checkout with no pending orders.
+- Checkout with pending tasks.
+- Checkout with outstanding balance.
+- Checkout with a disputed charge.
+- Checkout with a failed payment.
+- Authorized credit checkout.
+
+## 28. Definition of Done
+
+A module can only be marked COMPLETE when:
+
+1. Database migrations are implemented.
+2. Backend APIs are implemented.
+3. Frontend functionality is connected.
+4. Authorization is enforced.
+5. Validation is implemented.
+6. Automated tests pass.
+7. Error handling is implemented.
+8. Documentation is updated.
+9. No critical known defect remains.
+10. The workflow is verified end-to-end.
+
+A UI-only implementation is not considered a completed module.
+
+---
+
+# PART M — DEPLOYMENT ARCHITECTURE
+
+## 29. Initial Production Deployment
+
+```text
+INTERNET
+   |
+   v
+NGINX / HTTPS
+   |
+   +----------------------+
+   |                      |
+   v                      v
+REACT FRONTEND       LARAVEL API
+                          |
+             +------------+------------+
+             |            |            |
+             v            v            v
+         POSTGRESQL      REDIS       STORAGE
+                          |
+                          v
+                     QUEUE WORKERS
+                          |
+                +---------+---------+
+                |         |         |
+                v         v         v
+             WHATSAPP   EMAIL    AI PROVIDER
+                |
+                v
+          GUEST MESSAGES
+
+PAYMENT GATEWAY
+      |
+      v
+SIGNED WEBHOOK
+      |
+      v
+LARAVEL PAYMENT SERVICE
+```
+
+Use separate environments:
+
+- Local development.
+- Testing/staging.
+- Production.
+
+Production secrets must not be committed to Git.
+
+Implement database backup, object-storage backup, monitoring, error tracking and documented restoration procedures.
+
+---
+
+# PART N — INITIAL PRODUCT RELEASE
+
+## 30. MVP Scope
+
+The first usable release must include:
+
+1. Admin login and permissions.
+2. Hotel configuration.
+3. Guest registration.
+4. Basic OCR.
+5. Room management.
+6. Reservations and check-in.
+7. WhatsApp integration.
+8. AI guest assistant.
+9. Service catalogue.
+10. Staff dashboard.
+11. Service task management.
+12. Guest folio.
+13. Running bill.
+14. Final invoice.
+15. Payment collection.
+16. Checkout.
+17. Audit logging.
+
+Advanced inventory forecasting, sophisticated AI analytics and multi-hotel subscription management are outside the initial MVP.
+
+---
+
+# PART O — OPEN BUSINESS DECISIONS
+
+## 31. Decisions Required Before Production
+
+The following details need confirmation during detailed design:
+
+1. Exact hotel room count and room categories.
+2. Restaurant and food service availability.
+3. Laundry and other billable services.
+4. Hotel check-in and checkout policy.
+5. Applicable tax configuration.
+6. Guest advance payment policy.
+7. Whether checkout can occur with outstanding balances.
+8. Whether multiple WhatsApp numbers per stay should be authorized.
+9. Identity document types and retention period.
+10. Payment gateway and merchant account.
+11. Hosting provider and operational budget.
+12. Applicable local guest-register and foreign guest-reporting requirements.
+
+Use configurable business rules rather than hardcoding these decisions.
+
+---
+
+# FINAL ARCHITECTURAL DIRECTIVE
+
+HOTELFLOW AI must be developed as a reliable hotel operating platform.
+
+The AI agent is the communication and orchestration layer.
+
+The Laravel application is the business-rule and transaction-processing layer.
+
+PostgreSQL is the authoritative operational and financial data store.
+
+The guest folio is the central financial record for each stay.
+
+The staff dashboard is the operational execution interface.
+
+WhatsApp is the guest-facing interface.
+
+The invoice engine is the final billing authority.
+
+No AI-generated response, unverified staff action or external webhook may bypass these controls.
+
+**END OF HOTELFLOW AI PRD & ARCHITECTURE BLUEPRINT – VERSION 1.0**
