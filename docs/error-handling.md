@@ -1,0 +1,54 @@
+# Error handling
+
+## Categories
+
+| Category | Examples | HTTP status | Retried? | Logged |
+|---|---|---|---|---|
+| Validation error | Missing or malformed input; unknown fields | 422 | no | no (expected client behaviour) |
+| Authentication error | Missing or expired token | 401 | no | yes (login failures, token reuse) |
+| Authorization error | Authenticated user lacks the role or the guest is not the stay's owner | 403 | no | yes (attempts to reach other hotels' or guests' data) |
+| Not found | Unknown or out-of-scope resource ID | 404 | no | no |
+| Conflict | Duplicate billable event, invalid state transition, version mismatch | 409 | no | yes |
+| Rate limited | Too many requests | 429 | client may retry after `Retry-After` | no |
+| External provider error | WhatsApp, payment, OCR or LLM provider timeout or 5xx | 502 or 503 for synchronous calls; queued retry otherwise | yes, with backoff | yes |
+| Internal error | Unexpected exception | 500 | no for web requests; yes for queued jobs up to their limit | yes, at error level with stack trace in the log only |
+
+## API error responses
+
+All API errors return JSON. Validation errors keep Laravel's format:
+
+```json
+{"message": "The name field is required.", "errors": {"name": ["The name field is required."]}}
+```
+
+Other errors use a single shape:
+
+```json
+{"message": "Human-readable explanation safe to show to staff.", "error_code": "FOLIO_EVENT_ALREADY_POSTED"}
+```
+
+`error_code` is a stable machine-readable string that clients can branch on; the HTTP status is the primary signal. Internal errors return a generic message; details go to the log, never to the response. Laravel 13's application skeleton is configured so that exceptions render as JSON for `api/*` requests (`bootstrap/app.php`). The `error_code` field is not implemented yet; it will be added with the first endpoint that needs it, through exception rendering in `bootstrap/app.php`.
+
+## User-facing behaviour
+
+- Dashboard: show a clear message, keep the user's input, and offer the next action. Confirm before sensitive operations (baseline UX principles).
+- Guest on WhatsApp: the agent explains that the request could not be completed in plain language and offers a handover to reception; it never shows stack traces, codes or internal identifiers.
+- Bill portal: statements that fail to load show a retry option and a way to report the problem.
+
+## Logging
+
+- Channel `stack` (single log file locally); production centralization is an open decision.
+- Levels: expected client errors at `info` or not at all; authorization failures at `warning`; provider failures at `warning` with retry; unexpected exceptions at `error`.
+- Context includes request IDs, the hotel ID and relevant resource IDs — never credentials, full document numbers or payment details ([data-scope-boundaries.md](data-scope-boundaries.md)).
+
+## Retries
+
+- Web requests are not retried by the server. Clients may retry idempotent requests; POST requests that create financial effects carry an idempotency key once the folio module exists.
+- Background jobs follow [background-jobs.md](background-jobs.md).
+- Calls to external providers set timeouts and treat a timeout as "outcome unknown": payment and billing calls are resolved by reconciliation, never by blind repetition.
+
+## Currently implemented
+
+- `GET /api/v1/health` returns 200 with `{"status":"ok","database":"connected","time":...}` or 503 with `{"status":"error","database":"unreachable"}` when the database does not answer. Both cases are tested in `backend/tests/Feature/Api/V1/HealthTest.php`.
+- JSON rendering of exceptions for `api/*` requests (framework default configuration).
+- Nothing else; the remaining behaviour on this page is the target design.
