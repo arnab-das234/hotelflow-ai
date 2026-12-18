@@ -92,3 +92,23 @@ Append-only log. Newest entries at the end. Format is defined in [ai-propagation
 **Open items and assumptions.** A-8 updated (Redis now available as a Podman container, not yet used by code). New: C-9 and C-10 in the consistency report (Sanctum stateful domains and cache store to document when the SPA integration is designed; migration nullability fix). Still unconfirmed by the product owner: A-1 to A-10, C-1, C-5.
 
 **Next step.** Slice 3 — first authorized resource: `GET /api/v1/hotels/current` (and `PATCH` for administrators) built on the authenticated staff user's `hotel_id`, introducing a Hotel policy (administrator/manager can update; all staff can read) plus the tenant-scoping helper that later endpoints will reuse. Tests: read for all roles, update forbidden for receptionist, unauthenticated 401, validation failure on PATCH.
+
+## 2026-12-18 — Entry 3: project archive for localhost delivery, verified from scratch
+
+**Task and requirement.** "Download this full project and set it up in localhost" — package the complete repository (with Podman, not Docker, on the user's machine) into downloadable archives and prove the setup works from those exact files.
+
+**What changed.**
+- Root `README.md` added: project overview, current status, Podman quick start, documentation map, repository layout (the repository previously had no top-level entry point).
+- `download/hotelflow-ai-2026-12-18.tar.gz` (819 KB, 633 entries) and `download/hotelflow-ai-2026-12-18.zip` (959 KB): full working tree including git history, excluding `.tooling/`, `backend/vendor/`, `backend/.env` and the root `.env` (sandbox artifact), `upload/`, `download/`, `skills/`, logs. Sandbox-only; `scripts/dev/verify-archive.sh` is intentionally not in the archive (it hardcodes sandbox paths).
+- `download/SETUP-README.md`: what the archives contain, prerequisites (Podman, compose provider, host PHP), the seven-command quick start, and what was verified.
+- `scripts/dev/verify-archive.sh`: extracts the shipped archive into a clean directory, creates a throwaway database, installs with its own `.env`, and runs migrate, tests, smoke and Pint, dropping the database on exit.
+
+**What was verified.** The archive itself installs from scratch: extract → fresh database `hotelflow_verify` → `composer install` → `key:generate` → `migrate` (all migrations applied) → `php artisan test` (16 passed, 62 assertions) → `scripts/dev/smoke-auth.php` (7/7 checks) → `pint --test` (45 files PASS). Cleanup confirmed: the verify database was dropped afterwards. The main working tree was re-checked before packaging: 16 tests green.
+
+**Problems and resolutions.**
+- First verification run failed at `php artisan key:generate` because the script ran it before `composer install` (no vendor yet) — steps reordered; the guide's published order was already correct.
+- The guide's `DB_HOST=127.0.0.1` is correct for Podman (published port) but the sandbox PostgreSQL listens only on its Unix socket, so the verify script uses the socket path with a comment explaining the difference. TCP refusal in the sandbox is environmental, not a defect.
+
+**Open items and assumptions.** Unchanged from Entry 2. Note for the user: the Podman commands in the guide and quick start follow Podman conventions but were necessarily executed with the sandbox's socket-based PostgreSQL; run them on the Podman machine and report any deviation.
+
+**Next step.** Slice 3 — the first authorized resource (see Entry 2's next step for the full plan).
