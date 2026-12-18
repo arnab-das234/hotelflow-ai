@@ -40,5 +40,33 @@ Documentation-versus-code check performed on 2026-12-17 at the end of the founda
 | C-1 PHP constraint `^8.3` → `^8.5` | user | Approve the constraint change |
 | C-5 PHP 8.5 versus the baseline's 8.4 | user | Confirm, and update the baseline wording |
 | C-6 Local disk upload routes in production | implementation agent | Review `bootstrap/app.php` routing before the deployment stage |
-| Redis for queues | user / infrastructure | Decide when Redis is provisioned (assumption A-8) |
+| Redis for queues | user / infrastructure | Decide when Redis is provisioned (assumption A-8); the Podman compose file already provides a Redis container |
 | Rust workload | user | Name a measured need, or keep decision D-2 (no Rust) |
+
+## Second check — end of Slice 2 (2026-12-18)
+
+Method: commands run from `backend/` after `source scripts/dev/env.sh`; each claim below was observed directly.
+
+### Agreements
+
+| Document claim | Evidence |
+|---|---|
+| Sanctum 4.5 installed | `backend/composer.lock` (`laravel/sanctum ^4.5`) |
+| Staff fields on `users` (uuid, hotel_id, role, is_active) | migration `2026_12_18_000001_add_staff_fields_to_users_table.php`; verified against `information_schema.columns` on `hotelflow` |
+| StaffRole enum values | `backend/tests/Unit/Domain/Staff/StaffRoleTest.php` asserts the five documented values |
+| Routes `login`, `me`, `logout`, `health` under `/api/v1` | `php artisan route:list --path=api` |
+| Login rate limiting (5/min per email+IP, 429) | `AppServiceProvider::boot` and `LoginTest::test_login_requests_are_rate_limited_after_repeated_failures` |
+| `STAFF_ACCOUNT_DISABLED` error code | `LoginController` and `LoginTest` |
+| Integer user id never exposed; `uuid` returned instead | `StaffResource` + `LoginTest::test_the_internal_integer_id_is_never_exposed` |
+| Tests pass (16 tests, 62 assertions); Pint clean (45 files) | `php artisan test`, `vendor/bin/pint --test` |
+| Auth smoke test passes end to end | `php ../scripts/dev/smoke-auth.php` — 7/7 checks OK against the `hotelflow` database |
+
+### Discrepancies found
+
+| ID | Document | Discrepancy | Resolution |
+|---|---|---|---|
+| C-7 | `CONVENTIONS.md` | Stated tests live in `tests/Feature` and `tests/Unit` — PHPUnit 12 fails when the `tests/Unit` directory is missing entirely (a sandbox recycle removed the empty directory and the suite errored with "Test directory not found"). | Directory restored; a first real unit test (`StaffRoleTest`) now occupies it. Lesson recorded in [memory.md](memory.md). |
+| C-8 | `database.md` | Documented "Primary keys: uuid" before the auth tables existed; Slice 2 introduced the framework-key decision D-7, so the blanket statement was inaccurate. | Fixed: business tables use UUID keys; framework auth tables keep integer keys with the external `uuid` column. |
+| C-9 | `configuration-management.md` | Did not list `SANCTUM_STATEFUL_DOMAINS` or the database cache store that the rate limiter now depends on. | Open: add both to the key table when the SPA integration is designed; the rate limiter's persistence across restarts was observed in the smoke test. |
+| C-10 | `database.md` | The first version of the staff-fields migration declared `uuid`, `hotel_id` and `role` as NOT NULL. That worked only on empty tables: re-applying it to the development database (which had one fixture user row) failed with a not-null violation. Found by the rollback/re-migrate verification plus the smoke fixture. | Fixed: columns are added nullable, existing rows are backfilled (`gen_random_uuid()` for `uuid`), `is_active` uses a default. Verified: migrate on a non-empty table, rollback and re-migrate all succeed, and the full check suite is green. |
+

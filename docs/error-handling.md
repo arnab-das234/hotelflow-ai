@@ -50,5 +50,8 @@ Other errors use a single shape:
 ## Currently implemented
 
 - `GET /api/v1/health` returns 200 with `{"status":"ok","database":"connected","time":...}` or 503 with `{"status":"error","database":"unreachable"}` when the database does not answer. Both cases are tested in `backend/tests/Feature/Api/V1/HealthTest.php`.
+- `POST /api/v1/auth/login`: 422 with `errors.email` for wrong credentials or an unknown email; 429 when more than 5 failed attempts occur within a minute for the same email/IP pair (route middleware `throttle:auth` and the login rate limiter); 403 with `error_code` `STAFF_ACCOUNT_DISABLED` for a disabled account. Tested in `backend/tests/Feature/Api/V1/Auth/LoginTest.php`.
+- `GET /api/v1/auth/me` and `POST /api/v1/auth/logout` require a Sanctum token: without one they return 401. Tested in `backend/tests/Feature/Api/V1/Auth/SessionTest.php`.
+- The `error_code` field is in use (`STAFF_ACCOUNT_DISABLED`); new endpoints add their codes here and in `backend/app/Http/Controllers/Api/V1/*` responses.
 - JSON rendering of exceptions for `api/*` requests (framework default configuration).
-- Nothing else; the remaining behaviour on this page is the target design.
+- The remaining behaviour on this page is the target design.

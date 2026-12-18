@@ -56,3 +56,39 @@ Append-only log. Newest entries at the end. Format is defined in [ai-propagation
 **Open items and assumptions.** A-1 to A-10 in [assumptions.md](assumptions.md); C-1, C-5 and C-6 in [CONSISTENCY-REPORT.md](CONSISTENCY-REPORT.md). Nothing has been committed to git; all changes are in the working tree.
 
 **Next step.** Slice 2 — staff authentication and roles: install Laravel Sanctum, add `hotel_id`, `role` and name columns to the `users` migration set (new migration), create `LoginController`/`MeController` under `App\Http\Controllers\Api\V1`, routes `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`, with feature tests for success, wrong credentials and unauthenticated access. After that, the first authorized endpoint: `GET /api/v1/hotels/{hotel}` for the administrator role.
+
+## 2026-12-18 — Entry 2: sandbox recovery, Podman setup guide, Slice 2 (staff authentication)
+
+**Task and requirement.** Execute the next planned slice and provide a localhost setup guide for a machine with Podman (no Docker). Requirement basis: FR-08 (staff registry, authentication), sections 15 and 17 of the baseline for hotel configuration groundwork.
+
+**State at start.** The sandbox had been recycled: `.tooling/` was wiped (it is git-ignored), and git-ignored files inside `backend/` (`vendor/`, `.env`) were gone. All tracked source and documentation survived. Recovery used the persisted scripts: `scripts/dev/bootstrap-toolchain.sh` (reinstalled PHP 8.5.8, Composer 2.11.4, Rust 1.100.1, PostgreSQL 16.2), `scripts/dev/pg.sh start`, and `scripts/dev/setup-backend.sh`. The last script initially failed with `role "hotelflow" does not exist` because the wiped PostgreSQL data directory had also removed the role; the script now creates the role itself, making full recovery a three-command procedure.
+
+**What changed.**
+- `deploy/dev/compose.yaml` — Podman/Docker compose file: PostgreSQL 16 + Redis 7 containers, named volumes, healthchecks, fully qualified image names.
+- `docs/local-setup-podman.md` — localhost setup guide for Podman (machine setup, compose provider, `.env` values, migrations, tests, optional PHP-in-container path, troubleshooting table).
+- `backend/` — Sanctum 4.5 installed (`composer require laravel/sanctum`, `php artisan install:api`); migration `2026_12_18_000001_add_staff_fields_to_users_table` (uuid, hotel_id FK, role, is_active, `(hotel_id, role)` index); `App\Domain\Staff\StaffRole` enum; `User` model with `HasApiTokens`, `HasUniqueIds` for the external `uuid`, role/active casts; `HotelFactory` and `UserFactory` updates; `LoginRequest` (validation, failed-attempt lockout via RateLimiter, `auth()->once()`); `LoginController`, `LogoutController`, `MeController`; `StaffResource`, `HotelResource`; routes under `/api/v1/auth/*`; auth rate limiter in `AppServiceProvider`.
+- `backend/tests/` — `LoginTest` (7 cases), `SessionTest` (3 cases), `StaffRoleTest` (2 cases); skeleton example tests were already removed in Entry 1.
+- `scripts/dev/smoke-auth.php` — end-to-end auth smoke test through the real HTTP kernel.
+- Docs updated: `database.md` (users staff fields, personal_access_tokens, D-7), `error-handling.md` (implemented auth behaviours and error codes), `architecture.md` (D-7, component table), `CONSISTENCY-REPORT.md` (second check, C-7 to C-9), `AGENTS.md`, `deployment.md`, `SKILL.md` (Podman guide links), `assumptions.md`, `memory.md` (lessons).
+
+**What was verified.**
+- `php artisan test` → 16 passed, 62 assertions (runs on PostgreSQL `hotelflow_test`).
+- `vendor/bin/pint --test` → PASS, 45 files.
+- `php artisan migrate:rollback --step=1` and re-`migrate` for the staff-fields migration → both clean.
+- `php ../scripts/dev/smoke-auth.php` → 7/7 checks OK (wrong password 422, login 200 with role/uuid/hotel in the payload, me 200, logout 200, me with revoked token 401, health 200).
+- `php artisan route:list --path=api` → the four documented routes.
+- Not verified: Podman itself (no Podman in this sandbox — the guide's commands follow Podman documentation conventions and must be run on the user's machine); Redis is not used by any code yet.
+
+**Decisions.** D-7 in [architecture.md](architecture.md): framework-managed auth tables keep integer keys; `users.uuid` is the external identifier; no auto-increment id is exposed in API responses. Login uses `auth()->once()` (no session write) because the API is token-based. `LogoutController` only revokes database-backed tokens (defensive against `TransientToken`).
+
+**Problems and resolutions.**
+- Factory resolution: `Hotel` lives in `App\Domain\Hotel\Models`, so Laravel's guessed factory name was wrong twice (`Database\Factories\Domain\Hotel\Models\HotelFactory`, then `App\Hotel`). Fixed with `newFactory()` on the model and `protected $model` on the factory.
+- `HasUniqueIds` does nothing until `$usesUniqueIds = true`; plain `HasUuids` sets it through its own initializer, but a custom `uniqueIds()` needs `initializeHasUniqueIds()`. Diagnosed by reading the framework source, not by trial and error.
+- Logout returned 500 in-process (`TransientToken::delete()`) and `/me` still succeeded after token deletion: `RequestGuard` caches both the resolved user and the request it was created with, so multiple requests in one PHP process reuse the first result. Under PHP-FPM each request is a fresh process, so this is a test-harness artifact — but the smoke script and any long-running runtime must call `Auth::forgetGuards()` per request. The smoke script flushes guards before every request; the test comments explain it.
+- The login rate limiter persists counters in the database cache store across process restarts; the smoke script clears its own key before running so repeated runs are independent.
+- PHPUnit 12 fails when a configured test directory is missing; the empty `tests/Unit/` was lost in the recycle and recreated (now occupied by a real test).
+- Forward-migration defect found and fixed during final verification: the staff-fields migration first declared `uuid`, `hotel_id` and `role` as NOT NULL, which works only on an empty `users` table — re-applying it to the development database (one fixture row) failed with a not-null violation, and a `tail -1` in the verification chain had swallowed that failure earlier. The migration now adds the columns nullable and backfills `uuid` with `gen_random_uuid()`; `StaffResource` handles a null hotel. Verified: migrate on the non-empty table, rollback and re-migrate, all 16 tests, the 7/7 smoke run and Pint.
+
+**Open items and assumptions.** A-8 updated (Redis now available as a Podman container, not yet used by code). New: C-9 and C-10 in the consistency report (Sanctum stateful domains and cache store to document when the SPA integration is designed; migration nullability fix). Still unconfirmed by the product owner: A-1 to A-10, C-1, C-5.
+
+**Next step.** Slice 3 — first authorized resource: `GET /api/v1/hotels/current` (and `PATCH` for administrators) built on the authenticated staff user's `hotel_id`, introducing a Hotel policy (administrator/manager can update; all staff can read) plus the tenant-scoping helper that later endpoints will reuse. Tests: read for all roles, update forbidden for receptionist, unauthenticated 401, validation failure on PATCH.

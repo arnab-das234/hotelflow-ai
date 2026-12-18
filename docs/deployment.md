@@ -6,11 +6,11 @@
 
 | Environment | Purpose | Database | Notes |
 |---|---|---|---|
-| Local | Development | `hotelflow` and `hotelflow_test` on the developer's PostgreSQL | Toolchain installed under `.tooling/` by `scripts/dev/bootstrap-toolchain.sh` |
+| Local | Development | `hotelflow` and `hotelflow_test` on the developer's PostgreSQL | On a developer machine: Podman containers ([docs/local-setup-podman.md](local-setup-podman.md)); in the coding sandbox: user-local toolchain (below) |
 | Staging | Integration and acceptance tests | Separate PostgreSQL instance | Not created yet |
 | Production | Live hotel | PostgreSQL with automated backups | Not created yet; hosting provider is an open decision |
 
-Local setup (verified): `scripts/dev/bootstrap-toolchain.sh` → `scripts/dev/pg.sh start` → `scripts/dev/setup-backend.sh` → `source scripts/dev/env.sh` → `cd backend && php artisan migrate --force`.
+Local setup (verified in the sandbox): `scripts/dev/bootstrap-toolchain.sh` → `scripts/dev/pg.sh start` → `scripts/dev/setup-backend.sh` → `source scripts/dev/env.sh` → `cd backend && php artisan migrate --force`. On a developer machine with Podman: `podman compose -f deploy/dev/compose.yaml up -d`, then configure `backend/.env` per the guide.
 
 ## Build and release steps (planned)
 

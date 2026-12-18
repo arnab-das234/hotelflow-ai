@@ -27,8 +27,9 @@ Short, stable facts and decisions that future agents must respect. Chronological
 - D-2 No Rust component until a measured need exists (candidates: OCR image preparation, invoice PDF rendering); when added it is a side process without database access.
 - D-3 PHP 8.5 rather than the 8.4 named in the baseline.
 - D-4 Tests run on PostgreSQL.
-- D-5 Money is `numeric(14,2)`; UUID primary keys; posted folio transactions are immutable and exactly-once by unique constraint.
+- D-5 Money is `numeric(14,2)`; posted folio transactions are immutable and exactly-once by unique constraint. Business tables use UUID primary keys; framework auth tables keep integer keys that are never exposed (D-7).
 - D-6 `/up` for liveness, `/api/v1/health` (database check) for readiness.
+- D-7 Authentication identity tables keep the framework's integer key; `users.uuid` is the external identifier.
 
 ## Lessons
 
@@ -36,6 +37,14 @@ Short, stable facts and decisions that future agents must respect. Chronological
 - Verify the PHP build against the actual database driver list, not `extension_loaded()`, for statically compiled extensions.
 - Quote values with spaces in `.env` (`APP_NAME="HotelFlow AI"`); unquoted spaces make the file unparsable.
 - Resolving versions from primary sources (Packagist metadata, the docs repository, php.net) avoids relying on remembered version numbers, which were out of date here.
+- `HasUniqueIds` must be switched on (`$usesUniqueIds = true` via a trait initializer such as `initializeHasUniqueIds()`) before a custom `uniqueIds()` has any effect; `HasUuids`/`HasUlids` do this themselves.
+- A namespaced model (`App\Domain\...`) breaks Laravel's factory-name guessing; pin it with `newFactory()` on the model and `protected $model` on the factory.
+- `RequestGuard` (and therefore `auth:sanctum`) caches the resolved user and the request it was built with for the lifetime of the process. Multiple requests in one process (PHPUnit tests, the smoke script, Octane) must call `Auth::forgetGuards()` between requests; under PHP-FPM each request is a fresh process and this never appears.
+- The login rate limiter's counters live in the configured cache store (database locally), so they survive restarts; scripts that drive login repeatedly must clear their own key.
+- A sandbox recycle wipes git-ignored paths: `.tooling/`, `backend/vendor/`, `backend/.env` and the PostgreSQL data directory. Full recovery is `bootstrap-toolchain.sh` → `pg.sh start` → `setup-backend.sh` → `php artisan migrate --force`; `setup-backend.sh` recreates the `hotelflow` role too.
+- PHPUnit 12 errors on a configured-but-missing test directory; never rely on empty (git-untracked) directories, and give every suite at least one real test.
+- Adding columns to a table that may already contain rows: declare them nullable, backfill, then (if needed) tighten the constraint. A plain NOT NULL add-on fails on any non-empty table — the smoke fixture caught exactly this on `users`.
+- Never trim verification output with `tail` when the command may fail: a swallowed `migrate` exception left the development database half-migrated while the command chain exited 0. Check `migrate:status` (or let failures stop the chain) when verifying migrations.
 
 ## Open questions for the product owner
 

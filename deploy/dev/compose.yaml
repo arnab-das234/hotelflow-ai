@@ -1,0 +1,50 @@
+# Local development services for HotelFlow AI, for Podman (also works with Docker).
+# Usage: see docs/local-setup-podman.md
+#   podman compose -f deploy/dev/compose.yaml up -d
+# The application itself (PHP) runs on the host; only PostgreSQL and Redis run here.
+# Container images are fully qualified because Podman requires that.
+
+name: hotelflow-dev
+
+networks:
+  hotelflow-dev:
+    name: hotelflow-dev
+
+volumes:
+  hotelflow-pgdata:
+    name: hotelflow-pgdata
+
+services:
+  postgres:
+    image: docker.io/library/postgres:16-alpine
+    container_name: hotelflow-postgres
+    environment:
+      # Local development credentials only — never use these values outside dev.
+      POSTGRES_USER: hotelflow
+      POSTGRES_PASSWORD: hotelflow_dev
+      POSTGRES_DB: hotelflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - hotelflow-pgdata:/var/lib/postgresql/data
+    networks:
+      - hotelflow-dev
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hotelflow -d hotelflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: docker.io/library/redis:7-alpine
+    container_name: hotelflow-redis
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "6379:6379"
+    networks:
+      - hotelflow-dev
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

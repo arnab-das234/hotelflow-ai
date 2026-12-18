@@ -43,6 +43,8 @@ php artisan --version
 
 PostgreSQL runs from a pip-bundled server in `.tooling/pg-venv` with its data directory in `.tooling/pgdata`. Start and stop it with `scripts/dev/pg.sh start|stop|status`. The Laravel app reads its configuration from `backend/.env` (copied from `backend/.env.example`); never edit `.env.example` to hold real values.
 
+For a developer's own machine, see [docs/local-setup-podman.md](docs/local-setup-podman.md): Podman runs PostgreSQL and Redis as containers while PHP and Composer run on the host. The compose file is `deploy/dev/compose.yaml`.
+
 ## Safe workflow
 
 1. Inspect before editing: read the files you will touch and check `git status`. Do not overwrite or reformat unrelated work.

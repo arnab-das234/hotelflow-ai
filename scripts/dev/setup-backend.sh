@@ -11,6 +11,7 @@ set -a; . "$CONN"; set +a
 
 psql_as_admin() { "$ROOT/.tooling/pg-venv/lib/python3.12/site-packages/pgserver/pginstall/bin/psql" -h "$PGHOST" -p "$PGPORT" -U postgres -d postgres -Atc "$1"; }
 
+psql_as_admin "select 1 from pg_roles where rolname='hotelflow'" | grep -q 1 || psql_as_admin "create role hotelflow login password 'hotelflow_dev'"
 psql_as_admin "select 1 from pg_database where datname='hotelflow'" | grep -q 1 || psql_as_admin "create database hotelflow owner hotelflow"
 psql_as_admin "select 1 from pg_database where datname='hotelflow_test'" | grep -q 1 || psql_as_admin "create database hotelflow_test owner hotelflow"
 

@@ -8,9 +8,9 @@ Use when tests fail to connect, `php` or `composer` is not found, or the reposit
 
 1. `bash scripts/dev/bootstrap-toolchain.sh` — installs PHP, Composer, Rust and PostgreSQL under `.tooling/` (skips what already exists).
 2. `bash scripts/dev/pg.sh start` — starts PostgreSQL and writes `.tooling/pg-connection.env`.
-3. `bash scripts/dev/setup-backend.sh` — creates the `hotelflow` and `hotelflow_test` databases, writes `backend/.env` and generates the app key.
+3. `bash scripts/dev/setup-backend.sh` — creates the `hotelflow` role and both databases, writes `backend/.env` and generates the app key. On a developer machine with Podman instead of this toolchain, follow [local-setup-podman.md](local-setup-podman.md).
 4. `source scripts/dev/env.sh && cd backend && php artisan migrate --force`.
-5. Verify: `php artisan test` passes and `curl http://127.0.0.1:8000/api/v1/health` (with `php artisan serve` running) returns `"status":"ok"`.
+5. Verify: `php artisan test` passes and `php ../scripts/dev/smoke-auth.php` (the end-to-end auth smoke test) reports all checks OK; `curl http://127.0.0.1:8000/api/v1/health` (with `php artisan serve` running) returns `"status":"ok"`.
 
 Stop conditions: a download fails (check network access to `dl.static-php.dev`, `getcomposer.org`, `static.rust-lang.org`, `pypi.org`) or port 5432's socket directory is unavailable. Record the failure in [change-memory.md](change-memory.md) and report; do not install software outside `.tooling/`.
 

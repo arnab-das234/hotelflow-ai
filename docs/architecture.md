@@ -36,11 +36,12 @@ Guest ──WhatsApp──▶ Meta Cloud API ──webhook──▶ Laravel app 
 | React + TypeScript dashboard (`frontend/`) | Staff interface | Not started |
 | WhatsApp Cloud API integration | Guest messaging | Not started |
 | AI agent and tool gateway | Interprets guest requests, calls approved application services | Not started |
+| Staff authentication (Laravel Sanctum 4.5) | Token login for staff, rate limiting, logout token revocation | Exists — `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, `POST /api/v1/auth/logout` |
 | Rust component | See decision D-2 | Deliberately not created |
 
 ### Module layout (target, per the baseline)
 
-Domain code lives under `backend/app/Domain/<Module>/` and owns its rules. Other code reaches a module only through its application services (`backend/app/Application/...`), never by writing its tables directly. Today only `App\Domain\Hotel\Models\Hotel` exists. Planned modules, in delivery order: Hotel, Guest, Registration, Reservation, Stay, Room, Catalogue, Orders, Staff, Folio, Billing, Invoices, Payments, Messaging, AI, Reports, Compliance.
+Domain code lives under `backend/app/Domain/<Module>/` and owns its rules. Other code reaches a module only through its application services (`backend/app/Application/...`), never by writing its tables directly. Today: `App\Domain\Hotel\Models\Hotel`, `App\Domain\Staff\StaffRole` and the staff authentication endpoints. Planned modules, in delivery order: Hotel, Guest, Registration, Reservation, Stay, Room, Catalogue, Orders, Staff, Folio, Billing, Invoices, Payments, Messaging, AI, Reports, Compliance.
 
 ## Decisions
 
@@ -74,6 +75,10 @@ Money columns are `numeric(14,2)` (Indian rupee, two decimals) and are never sto
 ### D-6 — Health endpoints
 
 `/up` is Laravel's built-in liveness route (the application booted). `/api/v1/health` additionally confirms the database answers. Both exist and are tested. Future checks (queue lag, Redis, WhatsApp reachability) will be added to the API health endpoint as those components arrive.
+
+### D-7 — Authentication identity tables keep the framework's integer key; a UUID is the external identifier
+
+Converting the skeleton's `users` (and its dependants: `sessions`, `password_reset_tokens`, `personal_access_tokens`) to UUID primary keys would require rebuilding four framework tables in a migration and fighting Laravel's default key assumptions. Decision: the framework-managed auth tables keep their integer keys; the API never exposes them. `users` gained a `uuid` column (`HasUniqueIds` with `uniqueIds() => ['uuid']`) that the application generates and `StaffResource` returns instead of the integer id. Business tables continue to use UUID primary keys, per [database.md](database.md).
 
 ## Data flow rules
 

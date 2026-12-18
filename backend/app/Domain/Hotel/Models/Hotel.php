@@ -2,7 +2,9 @@
 
 namespace App\Domain\Hotel\Models;
 
+use Database\Factories\HotelFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -11,9 +13,15 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Hotel extends Model
 {
-    use HasUuids;
+    /** @use HasFactory<HotelFactory> */
+    use HasFactory, HasUuids;
 
     protected $table = 'hotels';
+
+    protected static function newFactory(): HotelFactory
+    {
+        return HotelFactory::new();
+    }
 
     protected $fillable = [
         'name',
