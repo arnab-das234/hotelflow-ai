@@ -30,6 +30,7 @@ Short, stable facts and decisions that future agents must respect. Chronological
 - D-5 Money is `numeric(14,2)`; posted folio transactions are immutable and exactly-once by unique constraint. Business tables use UUID primary keys; framework auth tables keep integer keys that are never exposed (D-7).
 - D-6 `/up` for liveness, `/api/v1/health` (database check) for readiness.
 - D-7 Authentication identity tables keep the framework's integer key; `users.uuid` is the external identifier.
+- D-8 API responses return resources unwrapped (no `data` key); a business table's UUID primary key is its external identifier — `HotelResource` exposes `hotels.id` as `uuid` (`users` keeps its own `uuid` column, D-7).
 
 ## Lessons
 
@@ -45,7 +46,9 @@ Short, stable facts and decisions that future agents must respect. Chronological
 - PHPUnit 12 errors on a configured-but-missing test directory; never rely on empty (git-untracked) directories, and give every suite at least one real test.
 - Adding columns to a table that may already contain rows: declare them nullable, backfill, then (if needed) tighten the constraint. A plain NOT NULL add-on fails on any non-empty table — the smoke fixture caught exactly this on `users`.
 - Never trim verification output with `tail` when the command may fail: a swallowed `migrate` exception left the development database half-migrated while the command chain exited 0. Check `migrate:status` (or let failures stop the chain) when verifying migrations.
+- A `JsonResource` returned directly from a controller is wrapped in a `data` key by Laravel; set `public static $wrap = false` on the resource (done for `HotelResource`) or embed it manually with `response()->json([...])`.
+- An assertion can pass while hiding a bug when both sides are `null` (here: `hotel.uuid` on a table without a `uuid` column). Assert against a known non-null value so the expectation itself proves the attribute exists.
 
 ## Open questions for the product owner
 
-See [assumptions.md](assumptions.md) (A-1 to A-10) and the open business decisions in [prd.md](prd.md).
+See [assumptions.md](assumptions.md) (A-1 to A-12) and the open business decisions in [prd.md](prd.md).

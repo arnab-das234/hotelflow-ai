@@ -37,11 +37,12 @@ Guest ──WhatsApp──▶ Meta Cloud API ──webhook──▶ Laravel app 
 | WhatsApp Cloud API integration | Guest messaging | Not started |
 | AI agent and tool gateway | Interprets guest requests, calls approved application services | Not started |
 | Staff authentication (Laravel Sanctum 4.5) | Token login for staff, rate limiting, logout token revocation | Exists — `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, `POST /api/v1/auth/logout` |
+| Hotel configuration API | Read and update the hotel profile (FR-01); rooms, tariffs, taxes and services follow in their own slices | Exists — `GET /api/v1/hotels/current`, `PATCH /api/v1/hotels/current` with `App\Policies\HotelPolicy` and the `App\Application\Actions\Tenant\ResolveCurrentHotel` scoping action |
 | Rust component | See decision D-2 | Deliberately not created |
 
 ### Module layout (target, per the baseline)
 
-Domain code lives under `backend/app/Domain/<Module>/` and owns its rules. Other code reaches a module only through its application services (`backend/app/Application/...`), never by writing its tables directly. Today: `App\Domain\Hotel\Models\Hotel`, `App\Domain\Staff\StaffRole` and the staff authentication endpoints. Planned modules, in delivery order: Hotel, Guest, Registration, Reservation, Stay, Room, Catalogue, Orders, Staff, Folio, Billing, Invoices, Payments, Messaging, AI, Reports, Compliance.
+Domain code lives under `backend/app/Domain/<Module>/` and owns its rules. Other code reaches a module only through its application services (`backend/app/Application/...`), never by writing its tables directly. Today: `App\Domain\Hotel\Models\Hotel`, `App\Domain\Staff\StaffRole`, the staff authentication endpoints and the hotel profile endpoints (`HotelPolicy`, the tenant-scoping `ResolveCurrentHotel` action). Planned modules, in delivery order: Hotel, Guest, Registration, Reservation, Stay, Room, Catalogue, Orders, Staff, Folio, Billing, Invoices, Payments, Messaging, AI, Reports, Compliance.
 
 ## Decisions
 
@@ -79,6 +80,10 @@ Money columns are `numeric(14,2)` (Indian rupee, two decimals) and are never sto
 ### D-7 — Authentication identity tables keep the framework's integer key; a UUID is the external identifier
 
 Converting the skeleton's `users` (and its dependants: `sessions`, `password_reset_tokens`, `personal_access_tokens`) to UUID primary keys would require rebuilding four framework tables in a migration and fighting Laravel's default key assumptions. Decision: the framework-managed auth tables keep their integer keys; the API never exposes them. `users` gained a `uuid` column (`HasUniqueIds` with `uniqueIds() => ['uuid']`) that the application generates and `StaffResource` returns instead of the integer id. Business tables continue to use UUID primary keys, per [database.md](database.md).
+
+### D-8 — Resources are returned unwrapped; the business table's UUID primary key is the external identifier
+
+Laravel wraps a `JsonResource` in a `data` key when the resource is returned from a controller. HotelFlow's API returns resources at the top level instead — `GET /api/v1/hotels/current` returns the hotel object itself, and `StaffResource` is embedded under `user` by its controller. `HotelResource` sets `public static $wrap = false` to keep that shape; new resources do the same or are embedded manually. Related identity rule: business tables have no separate `uuid` column — their UUID primary key `id` is the external identifier, and `HotelResource` exposes it as `uuid`. (`users` is the exception with its own `uuid` column because of D-7.) The first hotel tests exposed both facts as a latent bug: `HotelResource` returned `$this->uuid` on a table without that column, which serialized as `null`.
 
 ## Data flow rules
 

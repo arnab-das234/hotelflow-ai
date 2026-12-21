@@ -24,7 +24,7 @@ class SessionTest extends TestCase
         $response->assertOk()
             ->assertJsonPath('user.uuid', $user->uuid)
             ->assertJsonPath('user.email', $user->email)
-            ->assertJsonPath('user.hotel.uuid', $user->hotel->uuid);
+            ->assertJsonPath('user.hotel.uuid', $user->hotel->id);
 
         $this->assertArrayNotHasKey('id', $response->json('user'));
     }

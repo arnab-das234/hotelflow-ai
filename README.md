@@ -4,7 +4,7 @@ Hotel management and guest-service automation platform for a single independent 
 
 ## Current status
 
-- **Backend (Laravel 13, PHP 8.5, PostgreSQL 16):** exists and is tested. Health endpoints, the `hotels` table, staff authentication (Laravel Sanctum) with `login` / `me` / `logout`, staff roles and rate limiting. 16 automated tests pass; `scripts/dev/smoke-auth.php` verifies the auth flow end to end.
+- **Backend (Laravel 13, PHP 8.5, PostgreSQL 16):** exists and is tested. Health endpoints, the `hotels` table, staff authentication (Laravel Sanctum) with `login` / `me` / `logout`, staff roles, rate limiting, and the hotel profile endpoints (`GET`/`PATCH /api/v1/hotels/current` with role-based authorization). 25 automated tests pass; `scripts/dev/smoke-auth.php` verifies the auth flow end to end.
 - **React/TypeScript dashboard (`frontend/`), WhatsApp integration, AI agent, Rust component:** not started — see [docs/prd.md](docs/prd.md) and [docs/architecture.md](docs/architecture.md).
 
 ## Quick start on your machine (Podman)

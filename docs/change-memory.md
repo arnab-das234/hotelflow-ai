@@ -112,3 +112,24 @@ Append-only log. Newest entries at the end. Format is defined in [ai-propagation
 **Open items and assumptions.** Unchanged from Entry 2. Note for the user: the Podman commands in the guide and quick start follow Podman conventions but were necessarily executed with the sandbox's socket-based PostgreSQL; run them on the Podman machine and report any deviation.
 
 **Next step.** Slice 3 — the first authorized resource (see Entry 2's next step for the full plan).
+
+## 2026-12-18 — Entry 4: Slice 3 — hotel profile endpoints (GET/PATCH /api/v1/hotels/current)
+
+**Task and requirement.** The planned Slice 3: the first role-protected resource, per FR-01 — `GET /api/v1/hotels/current` (any staff role) and `PATCH /api/v1/hotels/current` (administrator and manager only), built on the tenant-scoping helper.
+
+**What changed.**
+- `app/Application/Actions/Tenant/ResolveCurrentHotel.php` — the tenant-scoping seam (R9): resolves the authenticated user's hotel (or null). Future hotel-scoped endpoints reuse it instead of assuming a single hotel.
+- `app/Policies/HotelPolicy.php` — `view` requires same-hotel membership; `update` additionally requires administrator or manager. Discovered by convention for the `Hotel` model.
+- `app/Http/Requests/Api/V1/Hotels/UpdateCurrentHotelRequest.php` — partial-update rules: `sometimes` everywhere, NOT NULL columns required when present, GSTIN by official shape (`\d{2}[A-Z0-9]{13}`), 3-character uppercase currency, `timezone` rule, column length limits. `settings` (jsonb) deliberately excluded (A-12).
+- `app/Http/Controllers/Api/V1/Hotels/ShowCurrentHotelController.php` and `UpdateCurrentHotelController.php` — resolve current hotel, 403 when the account has none, `Gate::authorize(...)` with the policy, return `HotelResource` ($wrap = false).
+- `routes/api.php` — both routes in the `auth:sanctum` group, named `hotels.current` / `hotels.current.update`.
+- `tests/Feature/Api/V1/Hotels/CurrentHotelTest.php` — 9 tests: 401 for GET and PATCH, all five roles read, role matrix for update, unassigned-hotel 403, validation 422, partial update leaves untouched fields, the endpoint serves the caller's own hotel when two exist.
+- `HotelResource.php` — returned `$this->uuid` although `hotels` has no uuid column; now exposes the UUID primary key `id` as `uuid`, and sets `public static $wrap = false` (D-8). `SessionTest` expectation corrected accordingly.
+
+**Environment recovery (recycle).** This turn's sandbox recycle also wiped `backend/vendor/` and `backend/.env`, which `setup-backend.sh` did not restore — it failed at `php artisan key:generate`. The script now runs `composer install` when `vendor/` is missing. Recovery completed: 16 pre-existing tests green before the slice started.
+
+**What was verified.** `php artisan test` — 25 passed, 127 assertions (16 pre-existing + 9 new). `vendor/bin/pint --test` — PASS, 51 files. `php artisan route:list --path=api` — both routes registered under `/api/v1` with names. Failure-first honesty: the first run had 3 failures (the `data` wrapper and the null `uuid`), fixed in the same change and re-verified.
+
+**Open items and assumptions.** A-11 (GSTIN shape-only validation, checksum deferred) and A-12 (settings not PATCH-writable yet) added; D-8 added to architecture.md and memory.md. CONSISTENCY-REPORT will be reconciled at stage end.
+
+**Next step.** Slice 4 — guest registry (FR-02): `guests` table (hotel_id, names, phone, email, identity-document reference, consent flags) with hotel-scoped `GET` list and `POST` create endpoints for receptionist+ roles, reusing `ResolveCurrentHotel`.

@@ -16,6 +16,9 @@ psql_as_admin "select 1 from pg_database where datname='hotelflow'" | grep -q 1 
 psql_as_admin "select 1 from pg_database where datname='hotelflow_test'" | grep -q 1 || psql_as_admin "create database hotelflow_test owner hotelflow"
 
 cd "$ROOT/backend"
+# A fresh clone or a recycled workspace can be missing vendor/ entirely;
+# composer install is idempotent and fast when vendor already exists.
+[ -d vendor ] || composer install --no-interaction --prefer-dist
 [ -f .env ] || cp .env.example .env
 # Replace whatever database block is present (Laravel 13's skeleton ships the
 # host/port/... lines commented out) with an explicit PostgreSQL block.
