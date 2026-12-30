@@ -133,3 +133,23 @@ Append-only log. Newest entries at the end. Format is defined in [ai-propagation
 **Open items and assumptions.** A-11 (GSTIN shape-only validation, checksum deferred) and A-12 (settings not PATCH-writable yet) added; D-8 added to architecture.md and memory.md. CONSISTENCY-REPORT will be reconciled at stage end.
 
 **Next step.** Slice 4 — guest registry (FR-02): `guests` table (hotel_id, names, phone, email, identity-document reference, consent flags) with hotel-scoped `GET` list and `POST` create endpoints for receptionist+ roles, reusing `ResolveCurrentHotel`.
+
+## 2026-12-30 — Entry 5: repository published to GitHub
+
+**Task and requirement.** "Commit and push to a git repo https://github.com/arnab-das234" — publish the local working tree as a real GitHub repository under the owner's account.
+
+**What changed.**
+- Pre-publish audit: the root `.env` (sandbox-only `DATABASE_URL` line, no secrets), `upload/` scratch material and the regenerable `download/*.zip` / `download/*.tar.gz` archives were untracked (kept on disk); `.gitignore` extended accordingly. Commit `e20e671` — the repo pushed to GitHub now contains no environment files, no session scratch and no binary archives.
+- `origin` remote added: `https://github.com/arnab-das234/hotelflow-ai.git`.
+- `download/hotelflow-ai-main.bundle` — complete-history git bundle (2.2 MB) generated as an offline fallback before credentials were available; stays untracked.
+- The GitHub repository itself was created by the owner (public, empty, default branch `main`) and is not a sandbox artifact.
+
+**What was verified.** Push of `main` succeeded (`* [new branch] main -> main`, upstream tracking set). Local HEAD `72add561` equals the remote `refs/heads/main` SHA; working tree clean; 8 commits total. The pushed tree is GitHub-safe: 125 tracked files, `.env`/`vendor/`/archives ignored.
+
+**Security handling.** The owner supplied a classic PAT (scopes `repo, workflow, project`) pasted in chat. It was decoded into a shell environment variable and passed to git only as a transient HTTP `Authorization` header — never written to any file, `.git/config`, the remote URL or command output. Since the token was exposed in chat, the owner should revoke it at GitHub → Settings → Developer settings after use.
+
+**Problems and resolutions.** Shell environment variables do not persist between separate sandbox command invocations, which first produced a `Bad credentials` API response (empty token) — every authenticated command re-derives the token in the same invocation. Repo creation via API returned `name already exists` because the owner had already created the repository manually; creation was skipped in favour of verification (empty, size 0) before pushing. Unauthenticated GitHub API calls from this IP hit rate limits, so remote verification used `git ls-remote` (SHA comparison) instead.
+
+**Open items and assumptions.** Unchanged from Entry 4 (A-1 to A-12, C-1 to C-10). New operational fact: the canonical remote is now `https://github.com/arnab-das234/hotelflow-ai.git` (public).
+
+**Next step.** Slice 4 — guest registry (see Entry 4's next step for the full plan).
