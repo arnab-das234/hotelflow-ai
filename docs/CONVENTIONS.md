@@ -44,7 +44,7 @@ backend/
     └── Feature/Domain/<Module>/ persistence and model behaviour
 ```
 
-Only `App\Domain\Hotel\Models\Hotel`, `App\Http\Controllers\Api\V1\HealthController`, `routes/api.php` and the `hotels` migration exist today; the rest of the layout is the target.
+Implemented today: `App\Domain\Hotel\Models\Hotel`, `App\Domain\Guest\Models\Guest`, `App\Domain\Staff\StaffRole`, `App\Models\User`, the auth, hotel-profile and guest-registry endpoints, `HotelPolicy` and `GuestPolicy`, and the `hotels`, `users`-extensions, `guests` and Sanctum migrations; the rest of the layout is the target.
 
 Rules: a controller validates input, authorizes the request and calls one application service or action; it holds no business logic. Code outside a module does not query that module's tables with raw SQL or `DB::table`.
 

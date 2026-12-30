@@ -153,3 +153,36 @@ Append-only log. Newest entries at the end. Format is defined in [ai-propagation
 **Open items and assumptions.** Unchanged from Entry 4 (A-1 to A-12, C-1 to C-10). New operational fact: the canonical remote is now `https://github.com/arnab-das234/hotelflow-ai.git` (public).
 
 **Next step.** Slice 4 — guest registry (see Entry 4's next step for the full plan).
+
+## 2026-12-30 — Entry 6: Slice 4 — guest registry (GET/POST /api/v1/guests)
+
+**Task and requirement.** "Now do the first phase development" — continue the planned slices. Requirement basis: FR-02 (guest management: registration, returning-guest lookup, profiles, WhatsApp contact, consent); the slice planned at the end of Entries 2 and 4.
+
+**State at start.** The sandbox had been recycled again (`.tooling/`, `backend/vendor/`, `backend/.env`, PostgreSQL data wiped). Recovery ran `bootstrap-toolchain.sh` (PHP 8.5.8, Composer 2.11.4, cargo 1.101.0), `pg.sh start` and `setup-backend.sh`; the documented three-command procedure worked as recorded in memory.md. The pre-existing baseline was re-verified first: 25 tests, 127 assertions green before any guest code was written. The repository is now also published on GitHub (Entry 5).
+
+**What changed.**
+- `backend/database/migrations/2026_12_30_000001_create_guests_table.php` — `guests`: uuid primary key, `hotel_id` FK → `hotels.id` (R9), `full_name`, required `phone` varchar(32), nullable `email` / `whatsapp_number` / `identity_document_type` (32) / `identity_document_reference` (64), `whatsapp_consent` boolean, `whatsapp_consent_at`, nullable `created_by` FK → `users.uuid` `ON DELETE SET NULL`, timestamps. Indexes `(hotel_id, phone)` and `(hotel_id, full_name)`. Phone is deliberately not unique (A-13); document types are free-form until the accepted-types configuration is confirmed.
+- `backend/app/Domain/Guest/Models/Guest.php` — `HasUuids`, casts, `hotel()` and `creator()` relations; `created_by` kept out of `$fillable` (stamped by the controller, never request input).
+- `backend/database/factories/GuestFactory.php` — Indian-shape phone, `withWhatsappConsent()` and `withIdentityDocument()` states.
+- `backend/app/Policies/GuestPolicy.php` — `viewAny`/`create` for administrator, manager, receptionist of an assigned hotel (the front-desk registry; department staff work tasks, the accountant works folios).
+- `backend/app/Http/Requests/Api/V1/Guests/CreateGuestRequest.php` — required name, phone with a loose plausibility regex (starts with digit/plus, then digits, spaces, dashes, brackets), nullable email/whatsapp/document fields, boolean `whatsapp_consent`.
+- `backend/app/Http/Controllers/Api/V1/Guests/ListGuestsController.php` — paginated registry of the resolved current hotel; `per_page` clamped 1-100 (default 15), `filter[search]` as case-insensitive partial match on name/phone/email (`ilike`) serving the returning-guest lookup; 403 for unassigned accounts via `ResolveCurrentHotel` + `Gate::authorize`.
+- `backend/app/Http/Controllers/Api/V1/Guests/CreateGuestController.php` — creates the guest in the caller's hotel, stamps `whatsapp_consent_at` and `created_by` server-side, returns 201.
+- `backend/app/Http/Resources/Api/V1/GuestResource.php` — `$wrap = false` (D-8), exposes the UUID primary key as `uuid`, `hotel_uuid`, `created_by_uuid`.
+- `backend/routes/api.php` — `GET guests` (`guests.index`) and `POST guests` (`guests.store`) inside the `auth:sanctum` group.
+- Tests: `backend/tests/Feature/Api/V1/Guests/GuestsTest.php` (13 tests: 401 unauthenticated for both endpoints, role matrix for list and create, unassigned-hotel 403, validation 422, tenant scoping on create and list, search, pagination, consent timestamp stamping, `created_by` cannot be spoofed through the payload) and `backend/tests/Feature/Domain/Guest/GuestTest.php` (3 tests: uuid key, hotel/creator relations, consent cast).
+- Docs updated: `database.md` (guests table section), `error-handling.md` (guest endpoint behaviours), `architecture.md` (component table + module layout), `assumptions.md` (A-13), `memory.md` (mass-assignment lesson).
+
+**What was verified.**
+- `php artisan migrate --force`, `migrate:rollback --step=1`, re-`migrate` — all clean (R14); schema inspected through `psql` (13 columns, both composite indexes, both FK constraints as designed, `created_by` → `users(uuid) ON DELETE SET NULL`).
+- `php artisan test` → **41 passed, 207 assertions** (25 pre-existing + 16 new).
+- `vendor/bin/pint --test` → PASS, 61 files (one auto-fixed `ordered_imports` issue in `routes/api.php`).
+- `php artisan route:list --path=api` → all eight documented routes registered.
+- Failure-first honesty: the first full run had 3 failures — the controller stamped `created_by` through `Guest::create()`, which silently dropped the non-fillable column (fixed with explicit attribute assignment); one list test asserted a created-at ordering that two same-microsecond inserts do not guarantee (rewritten to an order-insensitive canonical comparison); the domain relation test paired a guest and a staff member from two different factory hotels (fixed by creating the guest in the staff member's hotel). All re-verified green afterwards.
+- Not verified: the WhatsApp integration, OCR, stays/folios (not built); production deployment.
+
+**Decisions.** Registry roles for read and write are the same three (administrator, manager, receptionist) — the accountant and department staff do not use the registry; recorded in the policy docblock and error-handling.md. `created_by` references `users.uuid` (the external identifier, CONVENTIONS.md) rather than the internal integer key. Phone not unique per hotel (A-13). Soft-delete column deferred until a removal flow is specified (docs describe code as it is, R18).
+
+**Open items and assumptions.** A-13 added. Unchanged otherwise: A-1 to A-12, C-1 to C-10 still awaiting product-owner confirmation; CONSISTENCY-REPORT reconciliation still deferred to stage end (per Entry 4).
+
+**Next step.** Slice 5 — returning-guest resolution + reservation groundwork (FR-02/FR-05): `GET /api/v1/guests/{guest}` (single profile, same registry roles) and the `guest_consents` audit table once WhatsApp communication design starts; or, per the baseline's phase-2 order, rooms and room types (FR-05) so reservations can reference them. To be picked at the start of the next slice.

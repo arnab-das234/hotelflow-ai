@@ -48,7 +48,8 @@ Short, stable facts and decisions that future agents must respect. Chronological
 - Never trim verification output with `tail` when the command may fail: a swallowed `migrate` exception left the development database half-migrated while the command chain exited 0. Check `migrate:status` (or let failures stop the chain) when verifying migrations.
 - A `JsonResource` returned directly from a controller is wrapped in a `data` key by Laravel; set `public static $wrap = false` on the resource (done for `HotelResource`) or embed it manually with `response()->json([...])`.
 - An assertion can pass while hiding a bug when both sides are `null` (here: `hotel.uuid` on a table without a `uuid` column). Assert against a known non-null value so the expectation itself proves the attribute exists.
+- `Model::create()` drops non-fillable attributes silently: an audit column deliberately kept out of `$fillable` (so request input cannot set it) is also dropped when the controller stamps it through `create()`. Stamp such columns by direct assignment (`$model->column = ...; $model->save()`) or `forceFill()`. Factories are the opposite: they instantiate under `Model::unguarded()`, so factory definitions set any attribute.
 
 ## Open questions for the product owner
 
-See [assumptions.md](assumptions.md) (A-1 to A-12) and the open business decisions in [prd.md](prd.md).
+See [assumptions.md](assumptions.md) (A-1 to A-13) and the open business decisions in [prd.md](prd.md).

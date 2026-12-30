@@ -3,6 +3,8 @@
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\MeController;
+use App\Http\Controllers\Api\V1\Guests\CreateGuestController;
+use App\Http\Controllers\Api\V1\Guests\ListGuestsController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\Hotels\ShowCurrentHotelController;
 use App\Http\Controllers\Api\V1\Hotels\UpdateCurrentHotelController;
@@ -19,4 +21,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
 
     Route::get('hotels/current', ShowCurrentHotelController::class)->name('hotels.current');
     Route::patch('hotels/current', UpdateCurrentHotelController::class)->name('hotels.current.update');
+
+    Route::get('guests', ListGuestsController::class)->name('guests.index');
+    Route::post('guests', CreateGuestController::class)->name('guests.store');
 });

@@ -38,11 +38,12 @@ Guest ──WhatsApp──▶ Meta Cloud API ──webhook──▶ Laravel app 
 | AI agent and tool gateway | Interprets guest requests, calls approved application services | Not started |
 | Staff authentication (Laravel Sanctum 4.5) | Token login for staff, rate limiting, logout token revocation | Exists — `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, `POST /api/v1/auth/logout` |
 | Hotel configuration API | Read and update the hotel profile (FR-01); rooms, tariffs, taxes and services follow in their own slices | Exists — `GET /api/v1/hotels/current`, `PATCH /api/v1/hotels/current` with `App\Policies\HotelPolicy` and the `App\Application\Actions\Tenant\ResolveCurrentHotel` scoping action |
+| Guest registry API | List, search and register guest profiles (FR-02); returning-guest lookup, documents and stay history follow in their own slices | Exists — `GET /api/v1/guests`, `POST /api/v1/guests` with `App\Policies\GuestPolicy`, reusing `ResolveCurrentHotel` |
 | Rust component | See decision D-2 | Deliberately not created |
 
 ### Module layout (target, per the baseline)
 
-Domain code lives under `backend/app/Domain/<Module>/` and owns its rules. Other code reaches a module only through its application services (`backend/app/Application/...`), never by writing its tables directly. Today: `App\Domain\Hotel\Models\Hotel`, `App\Domain\Staff\StaffRole`, the staff authentication endpoints and the hotel profile endpoints (`HotelPolicy`, the tenant-scoping `ResolveCurrentHotel` action). Planned modules, in delivery order: Hotel, Guest, Registration, Reservation, Stay, Room, Catalogue, Orders, Staff, Folio, Billing, Invoices, Payments, Messaging, AI, Reports, Compliance.
+Domain code lives under `backend/app/Domain/<Module>/` and owns its rules. Other code reaches a module only through its application services (`backend/app/Application/...`), never by writing its tables directly. Today: `App\Domain\Hotel\Models\Hotel`, `App\Domain\Staff\StaffRole`, `App\Domain\Guest\Models\Guest`, the staff authentication endpoints, the hotel profile endpoints (`HotelPolicy`, the tenant-scoping `ResolveCurrentHotel` action) and the guest registry endpoints (`GuestPolicy`). Planned modules, in delivery order: Hotel, Guest, Registration, Reservation, Stay, Room, Catalogue, Orders, Staff, Folio, Billing, Invoices, Payments, Messaging, AI, Reports, Compliance.
 
 ## Decisions
 
