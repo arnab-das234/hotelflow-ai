@@ -1,3 +1,10 @@
 skills/
 node_modules/
 .tooling/
+
+# Local env & generated artifacts (not for GitHub)
+.env
+upload/
+download/*.zip
+download/*.tar.gz
+db/
