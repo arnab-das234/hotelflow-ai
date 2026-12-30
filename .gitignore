@@ -8,3 +8,4 @@ upload/
 download/*.zip
 download/*.tar.gz
 db/
+download/*.bundle
