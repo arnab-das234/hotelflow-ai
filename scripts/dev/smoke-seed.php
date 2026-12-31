@@ -11,25 +11,30 @@
 //
 // Exits 0 when every check passes, 1 otherwise, so it can gate local scripts.
 
-require __DIR__.'/../../backend/vendor/autoload.php';
-chdir(__DIR__.'/../../backend');
-putenv('APP_ENV=local');
-
-$app = require __DIR__.'/../../backend/bootstrap/app.php';
-$kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
-$kernel->bootstrap();
-
+// The imports live before any executable line: PHP applies use-aliases only
+// from the point of declaration onward, and Pint rewrites the fully-qualified
+// names below to their short forms (e.g. Kernel::class).
 use App\Domain\Guest\Models\Guest;
 use App\Domain\Hotel\Models\Hotel;
+use App\Domain\Reservation\Models\Reservation;
 use App\Domain\Room\Models\Room;
 use App\Domain\Room\Models\RoomType;
 use App\Domain\Room\RoomStatus;
 use App\Domain\Staff\StaffRole;
 use App\Models\User;
 use Database\Seeders\HotelSeeder;
+use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
+
+require __DIR__.'/../../backend/vendor/autoload.php';
+chdir(__DIR__.'/../../backend');
+putenv('APP_ENV=local');
+
+$app = require __DIR__.'/../../backend/bootstrap/app.php';
+$kernel = $app->make(Kernel::class);
+$kernel->bootstrap();
 
 $failures = 0;
 $expect = function (string $what, $actual, $expected) use (&$failures) {
@@ -53,6 +58,7 @@ $expect('staff accounts seeded (one per role)', User::query()->where('hotel_id',
 $expect('room types seeded', RoomType::query()->count(), 5);
 $expect('rooms seeded', Room::query()->count(), 34);
 $expect('guest profiles seeded', Guest::query()->count(), 10);
+$expect('reservations seeded', Reservation::query()->count(), 4);
 
 $emailByRole = fn (StaffRole $role): string => (current(array_filter(
     HotelSeeder::STAFF,
@@ -125,6 +131,9 @@ $twin = RoomType::query()->where('name', 'Standard Twin')->first();
 // same value as `uuid`, so the filter takes the model's id here.
 $r = $call('GET', '/api/v1/rooms?filter[room_type]='.$twin->id.'&per_page=100', $token);
 $expect('room-type filter matches the 12 demo twins', $r->getData(true)['meta']['total'] ?? null, 12);
+
+$r = $call('GET', '/api/v1/reservations', $token);
+$expect('reservations list shows all demo bookings', $r->getData(true)['meta']['total'] ?? null, 4);
 
 // ---- Role matrix spot-checks (no data mutation) -----------------------------
 

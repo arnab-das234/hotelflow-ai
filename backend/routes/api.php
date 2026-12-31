@@ -9,6 +9,9 @@ use App\Http\Controllers\Api\V1\Guests\ShowGuestController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\Hotels\ShowCurrentHotelController;
 use App\Http\Controllers\Api\V1\Hotels\UpdateCurrentHotelController;
+use App\Http\Controllers\Api\V1\Reservations\CreateReservationController;
+use App\Http\Controllers\Api\V1\Reservations\ListReservationsController;
+use App\Http\Controllers\Api\V1\Reservations\ShowReservationController;
 use App\Http\Controllers\Api\V1\Rooms\CreateRoomController;
 use App\Http\Controllers\Api\V1\Rooms\CreateRoomTypeController;
 use App\Http\Controllers\Api\V1\Rooms\ListRoomsController;
@@ -36,4 +39,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
 
     Route::get('rooms', ListRoomsController::class)->name('rooms.index');
     Route::post('rooms', CreateRoomController::class)->name('rooms.store');
+
+    Route::get('reservations', ListReservationsController::class)->name('reservations.index');
+    Route::post('reservations', CreateReservationController::class)->name('reservations.store');
+    Route::get('reservations/{reservation}', ShowReservationController::class)->name('reservations.show');
 });

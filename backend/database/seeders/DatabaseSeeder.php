@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Domain\Guest\Models\Guest;
 use App\Domain\Hotel\Models\Hotel;
+use App\Domain\Reservation\Models\Reservation;
 use App\Domain\Room\Models\Room;
 use App\Domain\Room\Models\RoomType;
 use App\Models\User;
@@ -40,6 +41,7 @@ class DatabaseSeeder extends Seeder
             HotelSeeder::class,
             RoomInventorySeeder::class,
             GuestSeeder::class,
+            ReservationSeeder::class,
         ]);
 
         // The demo hotel is what every seeded record belongs to; the counts
@@ -55,6 +57,7 @@ class DatabaseSeeder extends Seeder
                 ['room_types', RoomType::query()->count()],
                 ['rooms', Room::query()->count()],
                 ['guests', Guest::query()->count()],
+                ['reservations', Reservation::query()->count()],
             ],
         );
         $this->command->info(sprintf(

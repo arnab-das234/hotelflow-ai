@@ -109,7 +109,7 @@ REDIS_PORT=6379
 composer install
 php artisan key:generate
 php artisan migrate              # creates the schema in the hotelflow database
-php artisan db:seed              # demo dataset: hotel, staff logins, 34 rooms, 10 guests
+php artisan db:seed              # demo dataset: hotel, staff logins, rooms, guests, reservations
 ```
 
 To start over at any time: `php artisan migrate:fresh --seed` (drops, re-migrates, re-seeds). A repeated `php artisan db:seed` is safe — the seeders fill gaps instead of duplicating.
@@ -119,17 +119,17 @@ To start over at any time: `php artisan migrate:fresh --seed` (drops, re-migrate
 | Role | Email | Can do (today) |
 |---|---|---|
 | administrator | `admin@hotelflow.test` | everything, including hotel profile and room setup |
-| manager | `manager@hotelflow.test` | hotel profile and room setup, guest registry |
-| receptionist | `receptionist@hotelflow.test` | guest registry, room inventory (read) |
+| manager | `manager@hotelflow.test` | hotel profile and room setup, guest registry, reservations |
+| receptionist | `receptionist@hotelflow.test` | guest registry, reservations, room inventory (read) |
 | department_staff | `housekeeping@hotelflow.test` | no registry/setup access yet (housekeeping board comes with stays) |
 | accountant | `accountant@hotelflow.test` | no registry/setup access yet (folios come with stays) |
 
-The seeded data itself: hotel "Sea Breeze Inn", five room categories (₹3,200–₹9,500/night), 34 rooms — 306/402 in `cleaning`, 404 in `maintenance` — and ten guest profiles with a mix of identity documents and WhatsApp consents.
+The seeded data itself: hotel "Sea Breeze Inn", five room categories (₹3,200–₹9,500/night), 34 rooms — 306/402 in `cleaning`, 404 in `maintenance` — ten guest profiles with a mix of identity documents and WhatsApp consents, and four reservations (Arjun Sharma's walk-in for today, two future bookings incl. one cancelled, one past stay).
 
 ## 5. Run the tests and the application
 
 ```bash
-php artisan test                 # 84 tests; uses the hotelflow_test database on the same server
+php artisan test                 # 117 tests; uses the hotelflow_test database on the same server
 ```
 
 Tests run against PostgreSQL on purpose (see decision D-4 in [architecture.md](architecture.md)); they need the Podman PostgreSQL running. If the test database does not exist yet, create it once:

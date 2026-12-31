@@ -4,7 +4,7 @@ Hotel management and guest-service automation platform for a single independent 
 
 ## Current status
 
-- **Backend (Laravel 13, PHP 8.5, PostgreSQL 16):** exists and is tested. Health endpoints, the `hotels` table, staff authentication (Laravel Sanctum) with `login` / `me` / `logout`, staff roles, rate limiting, the hotel profile endpoints (`GET`/`PATCH /api/v1/hotels/current` with role-based authorization), the guest registry (`GET`/`POST /api/v1/guests`, FR-02) with pagination and returning-guest search plus the single-profile endpoint (`GET /api/v1/guests/{guest}`), and the room inventory groundwork (`GET`/`POST /api/v1/room-types`, `GET`/`POST /api/v1/rooms` with `filter[status]`/`filter[room_type]`, FR-04). 84 automated tests pass; `scripts/dev/smoke-auth.php` verifies the auth flow end to end and `scripts/dev/smoke-seed.php` verifies the seeded demo dataset through the real endpoints. `php artisan db:seed` loads a deterministic demo dataset for local runs: the hotel "Sea Breeze Inn", one staff login per role (password `password`, development only), five room categories, 34 rooms and ten guest profiles.
+- **Backend (Laravel 13, PHP 8.5, PostgreSQL 16):** exists and is tested. Health endpoints, the `hotels` table, staff authentication (Laravel Sanctum) with `login` / `me` / `logout`, staff roles, rate limiting, the hotel profile endpoints (`GET`/`PATCH /api/v1/hotels/current` with role-based authorization), the guest registry (`GET`/`POST /api/v1/guests`, FR-02) with pagination and returning-guest search plus the single-profile endpoint (`GET /api/v1/guests/{guest}`), the room inventory groundwork (`GET`/`POST /api/v1/room-types`, `GET`/`POST /api/v1/rooms` with `filter[status]`/`filter[room_type]`, FR-04) and the reservation groundwork (`GET`/`POST /api/v1/reservations`, `GET /api/v1/reservations/{reservation}` with date, occupancy and per-hotel reference validation, FR-04). 117 automated tests pass; `scripts/dev/smoke-auth.php` verifies the auth flow end to end and `scripts/dev/smoke-seed.php` verifies the seeded demo dataset through the real endpoints. `php artisan db:seed` loads a deterministic demo dataset for local runs: the hotel "Sea Breeze Inn", one staff login per role (password `password`, development only), five room categories, 34 rooms, ten guest profiles and four demo reservations.
 - **React/TypeScript dashboard (`frontend/`), WhatsApp integration, AI agent, Rust component:** not started — see [docs/prd.md](docs/prd.md) and [docs/architecture.md](docs/architecture.md).
 
 ## Quick start on your machine (Podman)
@@ -19,7 +19,7 @@ composer install
 php artisan key:generate
 php artisan migrate
 php artisan db:seed                                 # demo dataset: hotel, staff logins, rooms, guests
-php artisan test                                    # 84 tests should pass
+php artisan test                                    # 117 tests should pass
 php artisan serve                                   # http://127.0.0.1:8000/api/v1/health
 ```
 
