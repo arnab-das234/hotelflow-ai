@@ -43,7 +43,7 @@ Guest ──WhatsApp──▶ Meta Cloud API ──webhook──▶ Laravel app 
 
 ### Module layout (target, per the baseline)
 
-Domain code lives under `backend/app/Domain/<Module>/` and owns its rules. Other code reaches a module only through its application services (`backend/app/Application/...`), never by writing its tables directly. Today: `App\Domain\Hotel\Models\Hotel`, `App\Domain\Staff\StaffRole`, `App\Domain\Guest\Models\Guest`, the staff authentication endpoints, the hotel profile endpoints (`HotelPolicy`, the tenant-scoping `ResolveCurrentHotel` action) and the guest registry endpoints (`GuestPolicy`). Planned modules, in delivery order: Hotel, Guest, Registration, Reservation, Stay, Room, Catalogue, Orders, Staff, Folio, Billing, Invoices, Payments, Messaging, AI, Reports, Compliance.
+Domain code lives under `backend/app/Domain/<Module>/` and owns its rules. Other code reaches a module only through its application services (`backend/app/Application/...`), never by writing its tables directly. Today: `App\Domain\Hotel\Models\Hotel`, `App\Domain\Staff\StaffRole`, `App\Domain\Guest\Models\Guest`, `App\Domain\Room\Models\RoomType` and `App\Domain\Room\Models\Room` with the `RoomStatus` enum, the staff authentication endpoints, the hotel profile endpoints (`HotelPolicy`, the tenant-scoping `ResolveCurrentHotel` action), the guest registry endpoints (`GuestPolicy`, including the single-profile `guests.show`) and the room inventory endpoints (`RoomTypePolicy`, `RoomPolicy`). Planned modules, in delivery order: Hotel, Guest, Registration, Reservation, Stay, Room (groundwork exists; housekeeping and blocking flows pending), Catalogue, Orders, Staff, Folio, Billing, Invoices, Payments, Messaging, AI, Reports, Compliance.
 
 ## Decisions
 

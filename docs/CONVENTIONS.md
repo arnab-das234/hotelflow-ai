@@ -44,7 +44,7 @@ backend/
     └── Feature/Domain/<Module>/ persistence and model behaviour
 ```
 
-Implemented today: `App\Domain\Hotel\Models\Hotel`, `App\Domain\Guest\Models\Guest`, `App\Domain\Staff\StaffRole`, `App\Models\User`, the auth, hotel-profile and guest-registry endpoints, `HotelPolicy` and `GuestPolicy`, and the `hotels`, `users`-extensions, `guests` and Sanctum migrations; the rest of the layout is the target.
+Implemented today: `App\Domain\Hotel\Models\Hotel`, `App\Domain\Guest\Models\Guest`, `App\Domain\Room\Models\RoomType` and `App\Domain\Room\Models\Room` (with the `App\Domain\Room\RoomStatus` enum), `App\Domain\Staff\StaffRole`, `App\Models\User`, the auth, hotel-profile, guest-registry (including `guests.show`) and room-inventory endpoints, the `HotelPolicy`, `GuestPolicy`, `RoomTypePolicy` and `RoomPolicy` authorization classes, and the `hotels`, `users`-extensions, `guests`, `room_types`, `rooms` and Sanctum migrations; the rest of the layout is the target.
 
 Rules: a controller validates input, authorizes the request and calls one application service or action; it holds no business logic. Code outside a module does not query that module's tables with raw SQL or `DB::table`.
 

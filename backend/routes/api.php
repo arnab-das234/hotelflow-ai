@@ -5,9 +5,14 @@ use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\MeController;
 use App\Http\Controllers\Api\V1\Guests\CreateGuestController;
 use App\Http\Controllers\Api\V1\Guests\ListGuestsController;
+use App\Http\Controllers\Api\V1\Guests\ShowGuestController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\Hotels\ShowCurrentHotelController;
 use App\Http\Controllers\Api\V1\Hotels\UpdateCurrentHotelController;
+use App\Http\Controllers\Api\V1\Rooms\CreateRoomController;
+use App\Http\Controllers\Api\V1\Rooms\CreateRoomTypeController;
+use App\Http\Controllers\Api\V1\Rooms\ListRoomsController;
+use App\Http\Controllers\Api\V1\Rooms\ListRoomTypesController;
 use Illuminate\Support\Facades\Route;
 
 // All routes here are served under /api/v1 (see bootstrap/app.php).
@@ -24,4 +29,11 @@ Route::middleware('auth:sanctum')->group(function (): void {
 
     Route::get('guests', ListGuestsController::class)->name('guests.index');
     Route::post('guests', CreateGuestController::class)->name('guests.store');
+    Route::get('guests/{guest}', ShowGuestController::class)->name('guests.show');
+
+    Route::get('room-types', ListRoomTypesController::class)->name('room-types.index');
+    Route::post('room-types', CreateRoomTypeController::class)->name('room-types.store');
+
+    Route::get('rooms', ListRoomsController::class)->name('rooms.index');
+    Route::post('rooms', CreateRoomController::class)->name('rooms.store');
 });

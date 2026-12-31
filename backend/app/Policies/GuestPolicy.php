@@ -47,4 +47,16 @@ class GuestPolicy
     {
         return $this->viewAny($user);
     }
+
+    /**
+     * Reading one profile needs the same capability as the registry list,
+     * plus the profile belonging to the reader's hotel. The hotel match is
+     * also enforced by the controller (404 for out-of-hotel identifiers so
+     * they do not reveal existence); the policy gates the capability.
+     */
+    public function view(User $user, Guest $guest): bool
+    {
+        return $this->viewAny($user)
+            && $user->hotel_id === $guest->hotel_id;
+    }
 }
