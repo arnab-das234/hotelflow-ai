@@ -120,6 +120,14 @@ Add an index with the migration that creates the query that needs it, and name t
 - Never edit a migration that has run in a shared or production environment.
 - Tests use `RefreshDatabase`, which migrates `hotelflow_test` from scratch, so an untested migration cannot reach a pull request unnoticed.
 
+## Seeding (development demo data)
+
+- `php artisan db:seed` runs `DatabaseSeeder`, which chains three re-runnable seeders: `HotelSeeder` (the demo hotel plus one staff account per role), `RoomInventorySeeder` (five room categories, 34 rooms across four floors) and `GuestSeeder` (ten guest profiles). Every seeder writes through `firstOrCreate` on natural keys — hotel name+city, account email, `(hotel_id, name)`, `(hotel_id, room_number)`, `(hotel_id, phone)` — so a repeated `db:seed` fills gaps instead of failing on unique indexes or duplicating rows.
+- The dataset is deterministic (fixed names, phones, rates and room numbers; no faker) so documentation and examples can reference exact records: hotel "Sea Breeze Inn" (Kolkata), rooms 101-410, room 306/402 start in `cleaning`, 404 in `maintenance`, guests like Arjun Sharma (`+91 98300 11223`).
+- Demo logins: one staff account per role — `admin@hotelflow.test`, `manager@hotelflow.test`, `receptionist@hotelflow.test`, `housekeeping@hotelflow.test`, `accountant@hotelflow.test` — all with password `password`. Development only: `DatabaseSeeder` refuses to run when `APP_ENV=production`, because a real hotel system must never contain predictable staff credentials.
+- `scripts/dev/smoke-seed.php` boots the application, logs the demo accounts in and walks the seeded data through the real endpoints (registry search, profile, inventory filters, role matrix); it exits non-zero on any mismatch, so it can gate local setup checks.
+- A from-scratch local database is `php artisan migrate:fresh --seed`. Seeding never runs automatically (no seeder is wired into migrate) and tests never touch seeders — they build fixtures with factories only.
+
 ## Backups and retention
 
 Local development has no backups; the databases are disposable. Production backup and restore procedures are defined in [deployment.md](deployment.md). Data retention expectations are in [data-scope-boundaries.md](data-scope-boundaries.md).

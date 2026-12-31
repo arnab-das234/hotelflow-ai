@@ -53,7 +53,9 @@ class GuestFactory extends Factory
     {
         return $this->state(fn (): array => [
             'identity_document_type' => 'Aadhaar',
-            'identity_document_reference' => fake()->numerify('################'),
+            // Aadhaar is a 12-digit number; the column allows 64 characters so
+            // spaced groups or other document shapes pass validation too.
+            'identity_document_reference' => fake()->numerify('############'),
         ]);
     }
 }

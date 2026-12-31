@@ -24,8 +24,13 @@ class RoomTypeFactory extends Factory
             'hotel_id' => Hotel::factory(),
             // unique() keeps category names distinct across a test run; the
             // (hotel_id, name) unique index would catch collisions inside
-            // one hotel anyway.
-            'name' => fake()->unique()->randomElement([
+            // one hotel anyway. The 4-digit suffix is part of that uniqueness:
+            // a bare unique()->randomElement() over the eight base names
+            // throws faker's OverflowException as soon as a process has
+            // created more than eight categories — an observed intermittent
+            // test failure — so the suffix, not the element choice, carries
+            // the uniqueness (10,000-combination pool).
+            'name' => fake()->randomElement([
                 'Deluxe Double',
                 'Executive Suite',
                 'Superior King',
@@ -34,7 +39,7 @@ class RoomTypeFactory extends Factory
                 'Premium Balcony Room',
                 'Club Room',
                 'Presidential Suite',
-            ]),
+            ]).' '.fake()->unique()->numerify('####'),
             'description' => fake()->sentence(),
             'max_occupancy' => fake()->numberBetween(1, 4),
             // A plausible nightly rack rate in rupees; two decimals so the

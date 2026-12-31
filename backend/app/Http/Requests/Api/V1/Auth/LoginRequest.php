@@ -35,7 +35,17 @@ class LoginRequest extends FormRequest
 
         // `once` authenticates for this single request without persisting a
         // session login — the API is stateless and tokens carry the session.
-        if (! auth()->once($this->credentials())) {
+        //
+        // The guard is resolved by name, never through the ambient default:
+        // after any token-authenticated request the Authenticate middleware
+        // re-points the process-wide default at the sanctum RequestGuard
+        // (AuthManager::shouldUse), which has no `once()`. A login then
+        // arriving in the same long-running worker (Octane, queue-style
+        // servers, smoke scripts) would otherwise die with
+        // "Method RequestGuard::once does not exist".
+        $guard = auth()->guard('web');
+
+        if (! $guard->once($this->credentials())) {
             RateLimiter::hit($this->throttleKey(), 60);
 
             throw ValidationException::withMessages([
@@ -45,7 +55,7 @@ class LoginRequest extends FormRequest
 
         RateLimiter::clear($this->throttleKey());
 
-        $user = auth()->user();
+        $user = $guard->user();
 
         if (! $user instanceof User) {
             throw ValidationException::withMessages([

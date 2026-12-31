@@ -101,4 +101,21 @@ class LoginTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['email', 'password']);
     }
+
+    public function test_login_still_works_after_a_token_authenticated_request_in_the_same_process(): void
+    {
+        $user = User::factory()->create(['password' => 'secret123']);
+
+        // A token-authenticated request makes the Authenticate middleware
+        // re-point the process-wide default guard at sanctum
+        // (AuthManager::shouldUse). The login endpoint must not depend on
+        // that ambient default, or it breaks inside any long-running worker
+        // (Octane, persistent servers) once another request has been
+        // token-authenticated — the "RequestGuard::once does not exist" bug.
+        $token = $user->createToken('probe')->plainTextToken;
+        $this->getJson('/api/v1/auth/me', ['Authorization' => "Bearer {$token}"])
+            ->assertOk();
+
+        $this->login($user->email, 'secret123')->assertOk();
+    }
 }

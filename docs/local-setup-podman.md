@@ -109,18 +109,40 @@ REDIS_PORT=6379
 composer install
 php artisan key:generate
 php artisan migrate              # creates the schema in the hotelflow database
+php artisan db:seed              # demo dataset: hotel, staff logins, 34 rooms, 10 guests
 ```
+
+To start over at any time: `php artisan migrate:fresh --seed` (drops, re-migrates, re-seeds). A repeated `php artisan db:seed` is safe — the seeders fill gaps instead of duplicating.
+
+**Demo logins (development only).** One account per staff role, all with password `password`; the seeder refuses to run when `APP_ENV=production`:
+
+| Role | Email | Can do (today) |
+|---|---|---|
+| administrator | `admin@hotelflow.test` | everything, including hotel profile and room setup |
+| manager | `manager@hotelflow.test` | hotel profile and room setup, guest registry |
+| receptionist | `receptionist@hotelflow.test` | guest registry, room inventory (read) |
+| department_staff | `housekeeping@hotelflow.test` | no registry/setup access yet (housekeeping board comes with stays) |
+| accountant | `accountant@hotelflow.test` | no registry/setup access yet (folios come with stays) |
+
+The seeded data itself: hotel "Sea Breeze Inn", five room categories (₹3,200–₹9,500/night), 34 rooms — 306/402 in `cleaning`, 404 in `maintenance` — and ten guest profiles with a mix of identity documents and WhatsApp consents.
 
 ## 5. Run the tests and the application
 
 ```bash
-php artisan test                 # uses the hotelflow_test database on the same server
+php artisan test                 # 84 tests; uses the hotelflow_test database on the same server
 ```
 
 Tests run against PostgreSQL on purpose (see decision D-4 in [architecture.md](architecture.md)); they need the Podman PostgreSQL running. If the test database does not exist yet, create it once:
 
 ```bash
 podman exec hotelflow-postgres psql -U hotelflow -d hotelflow -c "create database hotelflow_test owner hotelflow"
+```
+
+Two end-to-end smoke scripts boot the real application (no web server needed) and exit non-zero on any mismatch:
+
+```bash
+php ../scripts/dev/smoke-auth.php    # login / me / logout flow
+php ../scripts/dev/smoke-seed.php    # seeded dataset: registry, inventory filters, role matrix
 ```
 
 Then start the API and check the health endpoint:
@@ -152,6 +174,8 @@ Prefix any artisan or composer command the same way (`composer install`, `php ar
 | Stop services (data is kept) | `podman compose -f deploy/dev/compose.yaml stop` |
 | Remove containers (data is kept) | `podman compose -f deploy/dev/compose.yaml down` |
 | Reset the database | `down`, then `podman volume rm hotelflow-pgdata`, then `up -d` and re-run `php artisan migrate` |
+| Drop, re-migrate and re-seed (schema + demo data from scratch) | `php artisan migrate:fresh --seed` |
+| Re-seed without dropping (fills gaps, no duplicates) | `php artisan db:seed` |
 | Database shell | `podman exec -it hotelflow-postgres psql -U hotelflow -d hotelflow` |
 | Queue worker (once Redis is used) | `php artisan queue:work` on the host |
 | Watch logs | `podman logs -f hotelflow-postgres` |
